@@ -1,0 +1,14 @@
+name: verify-dataset
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Validate JSONL contradiction benchmark schema
+        run: ./scripts/run_xray_eval.sh --verify
