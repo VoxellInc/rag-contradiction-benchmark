@@ -1,0 +1,47 @@
+{
+  "title": "Corpus Subspace Conditioning (C_corpus), Pre-Synthesis Contradiction Detection, and Voronoi Bridge Retrieval Across 108 Developer Documentation Corpora (2026 Empirical Study & Benchmark)",
+  "upload_type": "dataset",
+  "license": "CC-BY-4.0",
+  "version": "1.1.0",
+  "publication_date": "2026-12-02",
+  "description": "Open CC-BY-4.0 empirical dataset and reproducible evaluation harness comprising: (1) 30 enterprise contradiction pairs (60 documents) measuring numeric drift and modal polarity inversion across enterprise policies, API specifications, financial filings, and SRE runbooks; (2) empirical RAG readiness, /llms.txt adoption, raw-HTML token bloat, GEO citation density, and cross-page contradiction telemetry across 108 public developer documentation corpora; and (3) Matryoshka Representation Learning (MRL) L2 norm collapse and Voronoi bridge retrieval cosine telemetry on gemini-embedding-001 (3072d and 768d) alongside Voxell Forge Pro 2560d C_corpus subspace conditioning.",
+  "creators": [
+    {
+      "name": "Corners, Jonathan",
+      "affiliation": "Voxell, Inc."
+    },
+    {
+      "name": "Voxell Research",
+      "affiliation": "Voxell, Inc."
+    }
+  ],
+  "keywords": [
+    "Retrieval-Augmented Generation",
+    "Contradiction Detection",
+    "Matryoshka Representation Learning",
+    "Model Context Protocol",
+    "Enterprise Search",
+    "Agent2Agent",
+    "Corpus Subspace Conditioning",
+    "Voronoi Bridge Retrieval",
+    "Vector Quantization",
+    "Temporal Policy Drift"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/VoxellInc/rag-contradiction-benchmark",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://voxell.ai/compare/rag-contradiction-detection-benchmark/",
+      "relation": "isDocumentedBy",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://voxell.ai/audit/",
+      "relation": "isReferencedBy",
+      "scheme": "url"
+    }
+  ]
+}

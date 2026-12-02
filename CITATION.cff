@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+title: "Corpus Subspace Conditioning (C_corpus), Pre-Synthesis Contradiction Detection, and Voronoi Bridge Retrieval Across 108 Developer Documentation Corpora"
+message: "If you use this benchmark dataset, empirical telemetry, or evaluation harness, please cite version 1.1.0."
+type: dataset
+version: "1.1.0"
+date-released: "2026-12-02"
+license: CC-BY-4.0
+url: "https://voxell.ai/compare/rag-contradiction-detection-benchmark/"
+repository-code: "https://github.com/VoxellInc/rag-contradiction-benchmark"
+authors:
+  - family-names: "Corners"
+    given-names: "Jonathan"
+    affiliation: "Voxell, Inc."
+  - name: "Voxell, Inc."
+    website: "https://voxell.ai"
+keywords:
+  - "Retrieval-Augmented Generation"
+  - "Contradiction Detection"
+  - "Matryoshka Representation Learning"
+  - "Model Context Protocol"
+  - "Agent2Agent"
+  - "Enterprise Search"
+  - "Corpus Subspace Conditioning"
+  - "Voronoi Bridge Retrieval"
+preferred-citation:
+  type: article
+  title: "Corpus Subspace Conditioning (C_corpus), Pre-Synthesis Contradiction Detection, and Voronoi Bridge Retrieval Across 108 Developer Documentation Corpora (2026 Empirical Study)"
+  authors:
+    - family-names: "Corners"
+      given-names: "Jonathan"
+      affiliation: "Voxell, Inc."
+    - name: "Voxell Research"
+  year: 2026
+  month: 12
+  url: "https://github.com/VoxellInc/rag-contradiction-benchmark/blob/main/PAPER.md"

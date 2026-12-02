@@ -1,0 +1,221 @@
+{
+  "avg_geo_citation_score": 65.7,
+  "avg_overall_score": 81.6,
+  "avg_rag_readiness_score": 91.4,
+  "avg_token_bloat_pct": 95.6,
+  "category_breakdown": {
+    "AI & Agent Stack": 21,
+    "APIs & SaaS": 11,
+    "Cloud & Infra": 21,
+    "Data & Vector DB": 18,
+    "Frameworks & Languages": 21,
+    "Observability": 6,
+    "Security & Identity": 10
+  },
+  "generated_at": "2026-12-02T10:12:48Z",
+  "grade_distribution": {
+    "A": 11,
+    "A+": 0,
+    "B": 71,
+    "C": 25,
+    "D": 0,
+    "F": 1
+  },
+  "has_llms_txt_count": 75,
+  "has_llms_txt_pct": 69.4,
+  "highest_token_bloat_sites": [
+    {
+      "display_name": "Bitbucket",
+      "grade": "C",
+      "has_llms_txt": false,
+      "target_key": "bitbucket.org",
+      "token_bloat_pct": 99.5
+    },
+    {
+      "display_name": "Upstash",
+      "grade": "B",
+      "has_llms_txt": true,
+      "target_key": "upstash.com",
+      "token_bloat_pct": 99.5
+    },
+    {
+      "display_name": "Cohere",
+      "grade": "B",
+      "has_llms_txt": true,
+      "target_key": "docs.cohere.com",
+      "token_bloat_pct": 99.5
+    },
+    {
+      "display_name": "Kubernetes",
+      "grade": "B",
+      "has_llms_txt": false,
+      "target_key": "kubernetes.io",
+      "token_bloat_pct": 99.5
+    },
+    {
+      "display_name": "PostHog",
+      "grade": "A",
+      "has_llms_txt": true,
+      "target_key": "posthog.com",
+      "token_bloat_pct": 99.5
+    },
+    {
+      "display_name": "Notion",
+      "grade": "B",
+      "has_llms_txt": true,
+      "target_key": "notion.so",
+      "token_bloat_pct": 99.5
+    },
+    {
+      "display_name": "Guru",
+      "grade": "C",
+      "has_llms_txt": false,
+      "target_key": "getguru.com",
+      "token_bloat_pct": 99.5
+    },
+    {
+      "display_name": "Google Cloud",
+      "grade": "C",
+      "has_llms_txt": false,
+      "target_key": "cloud.google.com",
+      "token_bloat_pct": 99.5
+    },
+    {
+      "display_name": "HashiCorp Terraform",
+      "grade": "C",
+      "has_llms_txt": false,
+      "target_key": "terraform.io",
+      "token_bloat_pct": 99.5
+    },
+    {
+      "display_name": "Angular",
+      "grade": "C",
+      "has_llms_txt": false,
+      "target_key": "angular.dev",
+      "token_bloat_pct": 99.5
+    }
+  ],
+  "live_leaderboard_endpoint": "https://api.voxell.ai/api/v1/public-audit-index",
+  "live_scanner_endpoint": "https://api.voxell.ai/api/v1/public-audit",
+  "median_token_bloat_pct": 98.3,
+  "methodology": "Live HTTPS probe of /llms.txt and representative documentation pages, embedded with Voxell Forge Pro 2560d + CP-5A corpus subspace conditioning, scored with Aggarwal GEO citation density rubric, Coherence cross-page contradiction detection, and raw-HTML-vs-pruned-span token bloat measurement.",
+  "missing_llms_txt_count": 33,
+  "missing_llms_txt_pct": 30.6,
+  "report_title": "State of AI Developer Documentation 2026 (Empirical GPU Study)",
+  "sites_with_contradictions_count": 1,
+  "sites_with_contradictions_pct": 0.9,
+  "top_contradiction_examples": [
+    {
+      "display_name": "Envoy Proxy",
+      "doc_title": "Envoy documentation  -  envoy tag-v1.40.2 documentation",
+      "fix": "Unify envoy (v1.40.2 vs v1.40.1) across Envoy documentation  -  envoy tag-v1.40.2 documentation and Envoy documentation  -  envoy tag-v1.40.1 documentation or mark legacy versions deprecated so coding agents do not synthesize stale config.",
+      "grade": "F",
+      "issue": "Cross-page factual or version conflict between Envoy documentation  -  envoy tag-v1.40.2 documentation#0 and Envoy documentation  -  envoy tag-v1.40.1 documentation#0 on envoy (v1.40.2 vs v1.40.1).",
+      "target_key": "envoyproxy.io"
+    }
+  ],
+  "top_performers": [
+    {
+      "badge_svg_url": "https://api.voxell.ai/badge/voxell.ai.svg",
+      "contradiction_count": 0,
+      "display_name": "Voxell AI",
+      "grade": "A",
+      "has_llms_txt": true,
+      "overall_score": 94,
+      "target_key": "voxell.ai",
+      "token_bloat_pct": 94.4
+    },
+    {
+      "badge_svg_url": "https://api.voxell.ai/badge/milvus.io.svg",
+      "contradiction_count": 0,
+      "display_name": "Milvus",
+      "grade": "A",
+      "has_llms_txt": true,
+      "overall_score": 89,
+      "target_key": "milvus.io",
+      "token_bloat_pct": 96.7
+    },
+    {
+      "badge_svg_url": "https://api.voxell.ai/badge/opentelemetry.io.svg",
+      "contradiction_count": 0,
+      "display_name": "OpenTelemetry",
+      "grade": "A",
+      "has_llms_txt": true,
+      "overall_score": 89,
+      "target_key": "opentelemetry.io",
+      "token_bloat_pct": 82.8
+    },
+    {
+      "badge_svg_url": "https://api.voxell.ai/badge/platform.openai.com.svg",
+      "contradiction_count": 0,
+      "display_name": "OpenAI Platform",
+      "grade": "A",
+      "has_llms_txt": true,
+      "overall_score": 89,
+      "target_key": "platform.openai.com",
+      "token_bloat_pct": 91.3
+    },
+    {
+      "badge_svg_url": "https://api.voxell.ai/badge/posthog.com.svg",
+      "contradiction_count": 0,
+      "display_name": "PostHog",
+      "grade": "A",
+      "has_llms_txt": true,
+      "overall_score": 89,
+      "target_key": "posthog.com",
+      "token_bloat_pct": 99.5
+    },
+    {
+      "badge_svg_url": "https://api.voxell.ai/badge/render.com.svg",
+      "contradiction_count": 0,
+      "display_name": "Render",
+      "grade": "A",
+      "has_llms_txt": true,
+      "overall_score": 88,
+      "target_key": "render.com",
+      "token_bloat_pct": 91.3
+    },
+    {
+      "badge_svg_url": "https://api.voxell.ai/badge/bun.sh.svg",
+      "contradiction_count": 0,
+      "display_name": "Bun",
+      "grade": "A",
+      "has_llms_txt": true,
+      "overall_score": 88,
+      "target_key": "bun.sh",
+      "token_bloat_pct": 98.7
+    },
+    {
+      "badge_svg_url": "https://api.voxell.ai/badge/docs.anthropic.com.svg",
+      "contradiction_count": 0,
+      "display_name": "Anthropic Claude Docs",
+      "grade": "A",
+      "has_llms_txt": true,
+      "overall_score": 88,
+      "target_key": "docs.anthropic.com",
+      "token_bloat_pct": 95.8
+    },
+    {
+      "badge_svg_url": "https://api.voxell.ai/badge/docs.aws.amazon.com.svg",
+      "contradiction_count": 0,
+      "display_name": "AWS Documentation",
+      "grade": "A",
+      "has_llms_txt": true,
+      "overall_score": 88,
+      "target_key": "docs.aws.amazon.com",
+      "token_bloat_pct": 95.2
+    },
+    {
+      "badge_svg_url": "https://api.voxell.ai/badge/orm.drizzle.team.svg",
+      "contradiction_count": 0,
+      "display_name": "Drizzle ORM",
+      "grade": "A",
+      "has_llms_txt": true,
+      "overall_score": 88,
+      "target_key": "orm.drizzle.team",
+      "token_bloat_pct": 99.2
+    }
+  ],
+  "total_contradictions_detected": 6,
+  "total_sites_audited": 108
+}
