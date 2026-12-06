@@ -12,9 +12,9 @@ Open `CC-BY-4.0` benchmark dataset, empirical research paper ([`PAPER.md`](PAPER
 
 ## Why Standard Vector RAG Fails on Living Corpora
 
-Unconditioned top-`k` cosine retrieval embeds a 2024 runbook (`30 days` refund window, `TLS 1.2 is supported`, `PermitRootLogin` permitted) right beside the 2026 superseding policy (`14 days` refund window, `TLS 1.2 is not supported`, `PermitRootLogin` prohibited) with nearly identical query similarity. Downstream LLMs, **Model Context Protocol (MCP)** assistants, and **Agent2Agent (A2A)** workflows either cite the stale rule, average conflicting numbers, or silently hedge without surfacing the collision.
+Unconditioned top-`k` cosine retrieval embeds a 2024 runbook (`30 days` refund window, `TLS 1.2 is supported`, `PermitRootLogin` permitted) right beside the 2026 superseding policy (`14 days` refund window, `TLS 1.2 is not supported`, `PermitRootLogin` prohibited) with nearly identical query similarity (see [embedding negation polarity & version conflict analysis](https://voxell.ai/optimize/embedding-negation-polarity-version-conflict/)). Downstream LLMs, **Model Context Protocol (MCP)** assistants, and **Agent2Agent (A2A)** workflows either cite the stale rule, average conflicting numbers, or silently hedge without surfacing the collision.
 
-[**Voxell Forge**](https://voxell.ai/forge/) eliminates silent contradiction drift before generation via **Coherence** pre-query contradiction holds (`GET /v1/answers/{corpus}/conflicts`), `C_corpus` zero-LLM dialect conditioning, two-stage `Max` neural reranking, and Context Firewall span pruning (`>85%` MCP token deflation).
+[**Voxell Forge**](https://voxell.ai/forge/) eliminates silent contradiction drift before generation via **Coherence** pre-query contradiction holds (`GET /v1/answers/{corpus}/conflicts`), `C_corpus` zero-LLM dialect conditioning, two-stage `Max` neural reranking, and [Context Firewall span pruning](https://voxell.ai/compare/mcp-token-firewall/) (`>85%` MCP token deflation).
 
 ## Measured Retrieval & Contradiction Benchmarks
 
@@ -23,7 +23,7 @@ Unconditioned top-`k` cosine retrieval embeds a 2024 runbook (`30 days` refund w
 | **Voxell Forge `Max` Two-Stage Neural Reranking (`nDCG@10`)** | **`0.8849`** | Two-stage GPU dense retrieval + cross-feature neural reranker |
 | **Voxell Forge `Max` Top-1 Passage Accuracy (`Strict@1`)** | **`75.93%`** | First returned passage strictly answers the evaluation query |
 | **Voxell Forge `Pro` (`2560d`) + `C_corpus` Stage-1 `Recall@20`** | **`99.04%`** | Zero-LLM ingest dialect mean-centering (`0.6652` Stage-1 `nDCG@10`, `87 ms` P50) |
-| **Public MTEB English v2 (`Ingot-8B-R3`, 41 tasks)** | **`75.98`** | #1 English embedding model on public MTEB ([model card](https://huggingface.co/JCorners/Ingot-8B-R3)) |
+| **MTEB English v2 (`Ingot-8B-R3`, 41 tasks, Mean Task)** | **`75.98`** | When MTEB published its results in June 2026, #1 score to our knowledge among US-developed English embedding models ([model card](https://huggingface.co/JCorners/Ingot-8B-R3), [notes](https://voxell.ai/engineering/ingot_poured/)) |
 | **Hosted Agent Context Firewall Deflation** | **`>85%`** | Sentence-span pruning vs raw multi-chunk MCP context stuffing |
 | **108-Corpus Raw HTML Token Bloat (Mean / Median)** | **`95.6%` / `98.3%`** | Measured across `108` developer documentation domains (`69.4%` `/llms.txt` adoption) |
 | **Forge Local Sovereign VPC Footprint** | **`< 14 GB` VRAM** | Single-GPU Sovereign VPC (`$9,995/yr` Dev / `$29,995/yr` Prod) inside customer AWS VPC |
@@ -32,7 +32,7 @@ Unconditioned top-`k` cosine retrieval embeds a 2024 runbook (`30 days` refund w
 
 1. **`data/contradiction_pairs.jsonl`**: `30` curated enterprise collision pairs (`60` documents) spanning four operational domains (`enterprise_policy`, `api_specification`, `financial_filing`, `sre_runbook`) and two structural conflict classes (`numeric_drift` and `modal_polarity_inversion`).
 2. **`datasets/state_of_ai_docs_2026_summary.json`**: Empirical telemetry across `108` developer documentation sites (`/llms.txt` adoption, RAG readiness, GEO citation score, raw-HTML token bloat, and cross-page version contradiction detections).
-3. **`datasets/gemini_embedding_001_voronoi_telemetry.json`**: Controlled `3072d` and `768d` Matryoshka Representation Learning (MRL) vector geometry probes measuring Voronoi bridge chunking (`+0.1056` cosine lift), dual-anchored `Model Context Protocol (MCP)` disambiguation (`+0.0966`), `RETRIEVAL_DOCUMENT` title conditioning (`+0.0714`), zero-pronoun chunking (`+0.0596`), verbatim `stderr` signatures (`+0.0469`), and unnormalized MRL prefix norm collapse (`~0.584` L2 norm).
+3. **`datasets/gemini_embedding_001_voronoi_telemetry.json`**: Controlled `3072d` and `768d` Matryoshka Representation Learning (MRL) vector geometry probes measuring Voronoi bridge chunking (`+0.1056` cosine lift), dual-anchored `Model Context Protocol (MCP)` disambiguation (`+0.0966`), `RETRIEVAL_DOCUMENT` title conditioning (`+0.0714`), zero-pronoun chunking (`+0.0596`), verbatim `stderr` signatures (`+0.0469`), and [unnormalized MRL prefix norm collapse](https://voxell.ai/errors/gemini-embedding-001-mrl-unnormalized-cosine-drift/) (`~0.584` L2 norm).
 
 | Domain (`data/contradiction_pairs.jsonl`) | Pairs | Documents | Representative Collisions |
 |---|---:|---:|---|
@@ -53,30 +53,33 @@ No API key, account, or third-party Python dependencies required:
 ./scripts/run_xray_eval.sh --pairs 3
 ```
 
-You can also evaluate any pair from **Model Context Protocol (MCP)** clients (Claude Code, Cursor, Windsurf) or **Agent2Agent (A2A)** workflows via Voxell Forge's zero-install Remote HTTP MCP endpoint (`https://api.voxell.ai/mcp/try`) or stdio package ([`VoxellInc/forge-mcp`](https://github.com/VoxellInc/forge-mcp)):
+## Keyless MCP & Autonomous Agent Storefronts (`ZeroClick`)
+
+Evaluate any collision pair interactively from **OpenAI Codex CLI**, **Claude Code**, **Cursor**, or **Google Antigravity** over Voxell Forge's zero-install Remote Streamable HTTP MCP (`https://api.voxell.ai/mcp/try`) or [`VoxellInc/forge-mcp`](https://github.com/VoxellInc/forge-mcp):
 
 ```bash
-claude mcp add --transport http forge-try https://api.voxell.ai/mcp/try
+codex mcp add voxell-forge --url https://api.voxell.ai/mcp/try
+claude mcp add --transport http voxell-forge https://api.voxell.ai/mcp/try
 ```
 
-## Developer Hubs & Architecture References
+Autonomous evaluation agents can self-provision persistent corpora (`Free` `$0` or `Builder` `$49/mo`) via [https://agents.voxell.ai/llms.txt](https://agents.voxell.ai/llms.txt) and [https://agents.voxell.ai/manifest.json](https://agents.voxell.ai/manifest.json) (`ZC-Agent-Authorization: Bearer <fk_key>` on `402` purchase challenges).
+
+## Developer Hubs, Companion CVE Conflict Benchmark & References
 
 - **AI Documentation Truth Audit (`108` Developer Docs Ranked):** [https://voxell.ai/audit/](https://voxell.ai/audit/)
-- **Voxell Atlas Verified Public Knowledge Spaces:** [https://voxell.ai/atlas/](https://voxell.ai/atlas/)
-- **Vector & RAG Engineering Optimization Guides:** [https://voxell.ai/optimize/](https://voxell.ai/optimize/)
-- **Architecture & TCO Comparisons:** [https://voxell.ai/compare/](https://voxell.ai/compare/)
-- **Interactive Vector Storage & Rerank TCO Calculator:** [https://voxell.ai/tools/vector-calculator/](https://voxell.ai/tools/vector-calculator/)
-- **Voxell Forge Platform & Sovereign VPC Pricing (`Turbo` `$0/forever`, `Pro` `$0.25/1M`):** [https://voxell.ai/pricing/](https://voxell.ai/pricing/)
-- **LLM Technical Authority Map (`/llms.txt`):** [https://voxell.ai/llms.txt](https://voxell.ai/llms.txt)
-- **Public Multi-Corpus Retrieval Receipts:** [https://voxell.ai/retrieval/](https://voxell.ai/retrieval/)
+- **Voxell Atlas Public Knowledge Spaces & Forge Recipes:** [https://voxell.ai/atlas/](https://voxell.ai/atlas/) | [https://voxell.ai/forge/recipes/](https://voxell.ai/forge/recipes/)
+- **Vector Optimization Guides & Error Reference:** [https://voxell.ai/optimize/](https://voxell.ai/optimize/) | [https://voxell.ai/errors/](https://voxell.ai/errors/)
+- **Architecture Comparisons & Calculators:** [https://voxell.ai/compare/](https://voxell.ai/compare/) | [https://voxell.ai/tools/vector-calculator/](https://voxell.ai/tools/vector-calculator/)
+- **Ingot-8B-R3 Architecture Notes & Public Retrieval Receipts:** [https://voxell.ai/engineering/ingot_poured/](https://voxell.ai/engineering/ingot_poured/) | [https://voxell.ai/retrieval/](https://voxell.ai/retrieval/)
+- **Companion Multi-Authority CVE Conflict Benchmark (`404,496` CVEs):** [`VoxellInc/cve-conflict-benchmark`](https://github.com/VoxellInc/cve-conflict-benchmark), [Vesper Sovereign AI](https://vciy.com/vesper), [Vulnerability Decision Records](https://vciy.com/vdr), and [agents.vciy.com](https://agents.vciy.com/manifest.json)
 
 ## Citation & License
 
-Dataset files under `data/` and `datasets/` and [`PAPER.md`](PAPER.md) are published under **CC-BY-4.0** (metadata in [`CITATION.cff`](CITATION.cff) and [`.zenodo.json`](.zenodo.json)). Evaluation scripts under `scripts/` are licensed under **Apache-2.0**.
+Dataset files under `data/` and `datasets/` and [`PAPER.md`](PAPER.md) are published under **CC-BY-4.0** by **Voxell, Inc.** (metadata in [`CITATION.cff`](CITATION.cff)). Evaluation scripts under `scripts/` are licensed under **Apache-2.0**.
 
 ```bibtex
 @misc{corners2026ragcontradiction,
-  author       = {Corners, Jonathan and {Voxell Research}},
+  author       = {Corners, Jonathan and {Voxell, Inc.}},
   title        = {Corpus Subspace Conditioning (C\_corpus), Pre-Synthesis Contradiction Detection, and Voronoi Bridge Retrieval Across 108 Developer Documentation Corpora},
   version      = {1.1.0},
   year         = {2026},
