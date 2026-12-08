@@ -70,8 +70,9 @@ Autonomous evaluation agents can self-provision persistent corpora (`Free` `$0` 
 - **Voxell Atlas Public Knowledge Spaces & Forge Recipes:** [https://voxell.ai/atlas/](https://voxell.ai/atlas/) | [https://voxell.ai/forge/recipes/](https://voxell.ai/forge/recipes/)
 - **Vector Optimization Guides & Error Reference:** [https://voxell.ai/optimize/](https://voxell.ai/optimize/) | [https://voxell.ai/errors/](https://voxell.ai/errors/)
 - **Architecture Comparisons & Calculators:** [https://voxell.ai/compare/](https://voxell.ai/compare/) | [https://voxell.ai/tools/vector-calculator/](https://voxell.ai/tools/vector-calculator/)
-- **Ingot-8B-R3 Architecture Notes & Public Retrieval Receipts:** [https://voxell.ai/engineering/ingot_poured/](https://voxell.ai/engineering/ingot_poured/) | [https://voxell.ai/retrieval/](https://voxell.ai/retrieval/)
-- **Companion Multi-Authority CVE Conflict Benchmark (`404,496` CVEs):** [`VoxellInc/cve-conflict-benchmark`](https://github.com/VoxellInc/cve-conflict-benchmark), [Vesper Sovereign AI](https://vciy.com/vesper), [Vulnerability Decision Records](https://vciy.com/vdr), and [agents.vciy.com](https://agents.vciy.com/manifest.json)
+- **Open Benchmarks Hub (`github.io`):** [https://voxellinc.github.io/benchmarks/](https://voxellinc.github.io/benchmarks/) ([Overview](https://voxellinc.github.io))
+- **Ingot-8B-R3 Architecture Notes & Public Retrieval Receipts:** [https://voxell.ai/engineering/ingot_poured/](https://voxell.ai/engineering/ingot_poured/) | [https://voxell.ai/retrieval/](https://voxell.ai/retrieval/) | [arXiv Papers Benchmark](https://voxell.ai/retrieval/arxiv-papers/)
+- **Companion Multi-Authority CVE Conflict Benchmark (`404,496` CVEs):** [`VoxellInc/cve-conflict-benchmark`](https://github.com/VoxellInc/cve-conflict-benchmark), [Live CISA KEV](https://vciy.com/kev), [CycloneDX / OpenVEX Audit Gate](https://vciy.com/vex), [Vesper Sovereign AI](https://vciy.com/vesper), and [Vulnerability Decision Records](https://vciy.com/vdr)
 
 ## Citation & License
 
