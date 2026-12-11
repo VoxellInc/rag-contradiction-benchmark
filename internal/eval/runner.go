@@ -21,15 +21,18 @@ const BenchmarkVersion = "1.0.0"
 
 // RunConfig configures a full or partial leaderboard evaluation run.
 type RunConfig struct {
-	CasesPath     string
-	OutDir        string
-	SyncWebDir    string
-	Workers       int
-	MergeExisting bool
-	Models        []ModelSpec
-	Creds         *Credentials
-	Forge         *ForgeClient
-	Logf          func(format string, args ...any)
+	CasesPath      string
+	OutDir         string
+	SyncWebDir     string
+	Workers        int
+	ParallelModels int
+	MergeExisting  bool
+	SkipCompleted  bool
+	FilterCaseIDs  []string
+	Models         []ModelSpec
+	Creds          *Credentials
+	Forge          *ForgeClient
+	Logf           func(format string, args ...any)
 }
 
 type jobItem struct {
@@ -38,20 +41,36 @@ type jobItem struct {
 	mode  string
 }
 
-// ExecuteSweep runs all configured models across the 40-case benchmark in Dual-Mode and writes receipts + results.json.
+// ExecuteSweep runs all configured models across the benchmark in Dual-Mode and writes receipts + results.json.
 func ExecuteSweep(ctx context.Context, cfg RunConfig) (*LeaderboardOutput, error) {
 	if cfg.Workers <= 0 {
-		cfg.Workers = 6
+		cfg.Workers = 4
 	}
 	if cfg.Logf == nil {
 		cfg.Logf = func(format string, args ...any) { fmt.Printf(format+"\n", args...) }
 	}
 
-	cases, datasetSHA, err := LoadCases(cfg.CasesPath)
+	allCases, datasetSHA, err := LoadCases(cfg.CasesPath)
 	if err != nil {
 		return nil, fmt.Errorf("load cases: %w", err)
 	}
-	cfg.Logf("[init] Validated %d cases (SHA-256: %s)", len(cases), datasetSHA[:16])
+	cases := allCases
+	if len(cfg.FilterCaseIDs) > 0 {
+		allow := make(map[string]bool, len(cfg.FilterCaseIDs))
+		for _, id := range cfg.FilterCaseIDs {
+			allow[strings.TrimSpace(id)] = true
+		}
+		cases = nil
+		for _, c := range allCases {
+			if allow[c.CaseID] {
+				cases = append(cases, c)
+			}
+		}
+		if len(cases) == 0 {
+			return nil, fmt.Errorf("no cases matched -case-ids %v", cfg.FilterCaseIDs)
+		}
+	}
+	cfg.Logf("[init] Selected %d/%d cases (Dataset SHA-256: %s)", len(cases), len(allCases), datasetSHA[:16])
 
 	// 1. Fetch live MCP tool schemas from https://api.voxell.ai/mcp.
 	mcpSchemas, openAITools, err := cfg.Forge.ListMCPTools(ctx)
@@ -65,7 +84,7 @@ func ExecuteSweep(ctx context.Context, cfg RunConfig) (*LeaderboardOutput, error
 	cfg.Logf("[init] Loaded %d live MCP tools from %s", len(mcpSchemas), cfg.Forge.MCPURL)
 
 	// 2. Precompute live Voxell Forge Context Envelopes for Tracks 1-3 once so every model sees identical contexts.
-	envelopes := make(map[string]*ForgeContextEnvelope, 30)
+	envelopes := make(map[string]*ForgeContextEnvelope, len(cases))
 	var envMu sync.Mutex
 	var envWG sync.WaitGroup
 	envSem := make(chan struct{}, 6)
@@ -95,30 +114,35 @@ func ExecuteSweep(ctx context.Context, cfg RunConfig) (*LeaderboardOutput, error
 	if envErr != nil {
 		return nil, fmt.Errorf("build Forge envelopes: %w", envErr)
 	}
-	cfg.Logf("[init] Precomputed %d Voxell Forge Context Firewall + Coherence X-Ray envelopes", len(envelopes))
+	cfg.Logf("[init] Precomputed %d Voxell Forge Context Firewall + Coherence envelopes", len(envelopes))
 
 	receiptsDir := filepath.Join(cfg.OutDir, "receipts")
 	if err := os.MkdirAll(receiptsDir, 0o755); err != nil {
 		return nil, err
 	}
 
-	// Load existing results.json if -merge-existing is enabled.
-	existingByID := make(map[string]ModelEntry)
+	existingBySlug := make(map[string]ModelEntry)
 	resultsPath := filepath.Join(cfg.OutDir, "results.json")
 	if cfg.MergeExisting {
 		if raw, err := os.ReadFile(resultsPath); err == nil {
 			var prev LeaderboardOutput
 			if json.Unmarshal(raw, &prev) == nil {
 				for _, m := range prev.Models {
-					existingByID[m.ModelID] = m
+					if m.Creator == "Google DeepMind" {
+						m.Creator = "Google"
+					}
+					if m.ModelID == "google/gemini-3-flash-preview" {
+						m.ModelID = "google/gemini-3-flash"
+					}
+					existingBySlug[m.SafeSlug] = m
 				}
 			}
 		}
 	}
 
 	buildAndWriteOutput := func() (*LeaderboardOutput, error) {
-		models := make([]ModelEntry, 0, len(existingByID))
-		for _, m := range existingByID {
+		models := make([]ModelEntry, 0, len(existingBySlug))
+		for _, m := range existingBySlug {
 			models = append(models, m)
 		}
 		sort.SliceStable(models, func(i, j int) bool {
@@ -141,7 +165,7 @@ func ExecuteSweep(ctx context.Context, cfg RunConfig) (*LeaderboardOutput, error
 			MCPServerURL:     cfg.Forge.MCPURL,
 			RepositoryURL:    "https://github.com/VoxellInc/rag-contradiction-benchmark",
 			Methodology:      "Dual-mode deterministic evaluation across 40 frozen enterprise cases (10 cross-document contradiction catch, 10 bitemporal stale-policy precedence, 10 exact citation and unanswerable abstention traps, and 10 live Streamable HTTP Model Context Protocol tool calls against https://api.voxell.ai/mcp). Every score is computed from live API calls with SHA-256 per-question JSONL receipts.",
-			Summary:          computeSummary(models, len(cases)),
+			Summary:          computeSummary(models, len(allCases)),
 			Models:           models,
 		}
 
@@ -160,37 +184,85 @@ func ExecuteSweep(ctx context.Context, cfg RunConfig) (*LeaderboardOutput, error
 	}
 
 	var latestOut *LeaderboardOutput
-	for _, spec := range cfg.Models {
-		tStart := time.Now()
-		cfg.Logf("[eval] Starting %s (%s via %s) with %d workers...", spec.DisplayName, spec.ModelID, spec.Provider, cfg.Workers)
-		entry, rows, err := evaluateSingleModel(ctx, cfg, spec, cases, envelopes, schemaByName, openAITools)
-		if err != nil {
-			return nil, fmt.Errorf("evaluate %s: %w", spec.ModelID, err)
-		}
+	var modelErrs []string
+	var stateMu sync.Mutex
 
-		receiptFilename := entry.SafeSlug + ".jsonl"
-		receiptPath := filepath.Join(receiptsDir, receiptFilename)
-		fileSHA, err := writeReceiptsJSONL(receiptPath, rows)
-		if err != nil {
-			return nil, fmt.Errorf("write receipts %s: %w", receiptPath, err)
-		}
-		entry.ReceiptFile = "receipts/" + receiptFilename
-		entry.ReceiptWebPath = "/eval/receipts/" + receiptFilename
-		entry.ReceiptGitHubURL = "https://github.com/VoxellInc/rag-contradiction-benchmark/blob/main/leaderboard/receipts/" + receiptFilename
-		entry.ReceiptSHA256 = fileSHA
-		entry.ReceiptRowCount = len(rows)
-
-		existingByID[entry.ModelID] = *entry
-		latestOut, err = buildAndWriteOutput()
-		if err != nil {
-			return nil, err
-		}
-		cfg.Logf("[done] %s finished in %.1fs | Standalone: %.1f | + Voxell Forge: %.1f (%+.1f pts) | RAG Token Save: %.1f%% | Receipt SHA-256: %s",
-			entry.DisplayName, time.Since(tStart).Seconds(),
-			entry.StandaloneComposite, entry.WithForgeComposite, entry.CompositeLiftDelta,
-			entry.RAGContextTokenSavePct, entry.ReceiptSHA256[:16])
+	parModels := cfg.ParallelModels
+	if parModels <= 0 {
+		parModels = 1
 	}
+	modelSem := make(chan struct{}, parModels)
+	var modelWG sync.WaitGroup
 
+	for _, spec := range cfg.Models {
+		specCopy := spec
+		slug := specCopy.ExplicitSlug
+		if slug == "" {
+			slug = SafeModelSlug(specCopy.Provider, specCopy.EffectivePublicID())
+		}
+		stateMu.Lock()
+		prev, hasPrev := existingBySlug[slug]
+		stateMu.Unlock()
+		if cfg.SkipCompleted && hasPrev && prev.CasesEvaluated == len(cases) && prev.ReceiptSHA256 != "" {
+			cfg.Logf("[skip] %s already completed (%d cases, sha256:%s)", specCopy.DisplayName, prev.CasesEvaluated, prev.ReceiptSHA256[:16])
+			continue
+		}
+
+		modelWG.Add(1)
+		go func() {
+			defer modelWG.Done()
+			modelSem <- struct{}{}
+			defer func() { <-modelSem }()
+
+			tStart := time.Now()
+			cfg.Logf("[eval] Starting %s (%s via %s) with %d workers...",
+				specCopy.DisplayName, specCopy.EffectiveUpstreamID(), specCopy.Provider, cfg.Workers)
+			entry, rows, err := evaluateSingleModel(ctx, cfg, specCopy, cases, envelopes, schemaByName, openAITools)
+			if err != nil {
+				msg := fmt.Sprintf("%s (%s): %v", specCopy.DisplayName, specCopy.EffectiveUpstreamID(), err)
+				cfg.Logf("[WARN] Model failed and was skipped: %s", msg)
+				stateMu.Lock()
+				modelErrs = append(modelErrs, msg)
+				stateMu.Unlock()
+				return
+			}
+
+			receiptFilename := entry.SafeSlug + ".jsonl"
+			receiptPath := filepath.Join(receiptsDir, receiptFilename)
+			fileSHA, err := writeReceiptsJSONL(receiptPath, rows)
+			if err != nil {
+				stateMu.Lock()
+				modelErrs = append(modelErrs, fmt.Sprintf("write receipts %s: %v", receiptPath, err))
+				stateMu.Unlock()
+				return
+			}
+			entry.ReceiptFile = "receipts/" + receiptFilename
+			entry.ReceiptWebPath = "/eval/receipts/" + receiptFilename
+			entry.ReceiptGitHubURL = "https://github.com/VoxellInc/rag-contradiction-benchmark/blob/main/leaderboard/receipts/" + receiptFilename
+			entry.ReceiptSHA256 = fileSHA
+			entry.ReceiptRowCount = len(rows)
+
+			stateMu.Lock()
+			existingBySlug[entry.SafeSlug] = *entry
+			out, wErr := buildAndWriteOutput()
+			if wErr == nil {
+				latestOut = out
+			} else {
+				modelErrs = append(modelErrs, wErr.Error())
+			}
+			stateMu.Unlock()
+
+			cfg.Logf("[done] %s finished in %.1fs | Standalone: %.1f | + Voxell Forge: %.1f (%+.1f pts) | RAG Token Save: %.1f%% | Receipt SHA-256: %s",
+				entry.DisplayName, time.Since(tStart).Seconds(),
+				entry.StandaloneComposite, entry.WithForgeComposite, entry.CompositeLiftDelta,
+				entry.RAGContextTokenSavePct, entry.ReceiptSHA256[:16])
+		}()
+	}
+	modelWG.Wait()
+
+	if len(existingBySlug) == 0 {
+		return nil, fmt.Errorf("zero models completed successfully: %s", strings.Join(modelErrs, " | "))
+	}
 	if latestOut == nil {
 		var err error
 		latestOut, err = buildAndWriteOutput()
@@ -199,6 +271,9 @@ func ExecuteSweep(ctx context.Context, cfg RunConfig) (*LeaderboardOutput, error
 		}
 	}
 	cfg.Logf("[write] Wrote %s (%d models)", resultsPath, len(latestOut.Models))
+	if len(modelErrs) > 0 {
+		cfg.Logf("[note] %d model(s) had errors: %s", len(modelErrs), strings.Join(modelErrs, " | "))
+	}
 
 	if strings.TrimSpace(cfg.SyncWebDir) != "" {
 		if err := syncToVoxellWeb(cfg.OutDir, cfg.SyncWebDir, latestOut); err != nil {
@@ -307,7 +382,6 @@ func runSingleCaseMode(
 		totalTokens = turn.TotalTokens
 		totalLatencyMs = turn.LatencyMs
 	} else {
-		// Track 4: mcp_tool_use
 		userPrompt = buildMCPUserPrompt(c)
 		if mode == ModeStandaloneNaiveRAG {
 			sysPrompt = mcpModeASystemPrompt
@@ -344,7 +418,6 @@ func runSingleCaseMode(
 					rawResp = turn.Content
 					break
 				}
-				// Preserve full assistant message JSON (retaining Gemini thought_signature and OpenRouter reasoning_details).
 				msgs = append(msgs, turn.RawAssistantJSON)
 				for _, tc := range turn.ToolCalls {
 					schema := schemaByName[tc.Function.Name]
@@ -396,7 +469,7 @@ func runSingleCaseMode(
 		BenchmarkVersion: BenchmarkVersion,
 		TimestampUTC:     time.Now().UTC().Format(time.RFC3339),
 		Provider:         spec.Provider,
-		ModelID:          spec.ModelID,
+		ModelID:          spec.EffectivePublicID(),
 		ModelDisplayName: spec.DisplayName,
 		CaseID:           c.CaseID,
 		Track:            c.Track,
@@ -496,9 +569,14 @@ func aggregateModelEntry(spec ModelSpec, numCases int, rows []ReceiptRow) ModelE
 		cost1KB = round2((costB / float64(numCases)) * 1000.0)
 	}
 
+	slug := spec.ExplicitSlug
+	if slug == "" {
+		slug = SafeModelSlug(spec.Provider, spec.EffectivePublicID())
+	}
+
 	return ModelEntry{
-		ModelID:             spec.ModelID,
-		SafeSlug:            SafeModelSlug(spec.Provider, spec.ModelID),
+		ModelID:             spec.EffectivePublicID(),
+		SafeSlug:            slug,
 		DisplayName:         spec.DisplayName,
 		Creator:             spec.Creator,
 		Provider:            spec.Provider,

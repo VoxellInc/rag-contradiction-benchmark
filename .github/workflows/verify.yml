@@ -10,5 +10,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - name: Validate JSONL contradiction benchmark schema
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
+      - name: Validate 30-pair contradiction benchmark schema
         run: ./scripts/run_xray_eval.sh --verify
+      - name: Run Go unit tests & 40-case leaderboard verification
+        run: |
+          go test -v ./...
+          go vet ./...
+          go run ./cmd/voxell-llm-eval -verify-cases

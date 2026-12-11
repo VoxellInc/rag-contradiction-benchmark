@@ -205,3 +205,26 @@ func TestSafeModelSlugAndReceiptHash(t *testing.T) {
 		t.Fatalf("expected deterministic hash ignoring SHA256 field: %s vs %s", h1, h2)
 	}
 }
+
+func TestOllamaCloudRosterHygieneAndNonCloudGuard(t *testing.T) {
+	if _, err := ParseModelSpecs(nil, "ollama:qwen-bml-got:latest"); err == nil {
+		t.Fatalf("expected non-cloud Ollama GGUF model to be rejected")
+	}
+	for _, m := range OllamaCloudFrontierRoster {
+		up := m.EffectiveUpstreamID()
+		if !strings.HasSuffix(up, "-cloud") && !strings.HasSuffix(up, ":cloud") {
+			t.Fatalf("upstream model %q must end with :cloud or -cloud", up)
+		}
+		for _, field := range []string{m.EffectivePublicID(), m.ExplicitSlug, m.DisplayName, m.Creator} {
+			if paramTokenRe.MatchString(field) {
+				t.Fatalf("public field %q leaked model parameter count", field)
+			}
+			if strings.Contains(strings.ToLower(field), "muse-") || strings.Contains(field, "3.8") {
+				t.Fatalf("public field %q contains retired string", field)
+			}
+			if bad, why := ContainsForbiddenDash(field); bad {
+				t.Fatalf("public field %q failed dash hygiene: %s", field, why)
+			}
+		}
+	}
+}

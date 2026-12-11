@@ -3,31 +3,101 @@
   "benchmark_name": "Voxell Frontier LLM Grounding, Contradiction \u0026 MCP Hygiene Leaderboard",
   "benchmark_version": "1.0.0",
   "dataset_license": "CC-BY-4.0",
-  "generated_at_utc": "2026-12-11T00:37:45Z",
+  "generated_at_utc": "2026-12-11T17:14:31Z",
   "dataset_sha256": "fb97b5cb140730a22fa34a6ac3c40c01a6318991042cd59108f449f164f780da",
   "mcp_server_url": "https://api.voxell.ai/mcp",
   "repository_url": "https://github.com/VoxellInc/rag-contradiction-benchmark",
   "methodology": "Dual-mode deterministic evaluation across 40 frozen enterprise cases (10 cross-document contradiction catch, 10 bitemporal stale-policy precedence, 10 exact citation and unanswerable abstention traps, and 10 live Streamable HTTP Model Context Protocol tool calls against https://api.voxell.ai/mcp). Every score is computed from live API calls with SHA-256 per-question JSONL receipts.",
   "summary": {
-    "models_evaluated": 3,
+    "models_evaluated": 13,
     "total_cases_per_model": 40,
     "dual_mode_calls_per_model": 80,
-    "mean_standalone_composite": 68.2,
-    "mean_with_forge_composite": 99.8,
-    "mean_composite_lift_pts": 31.6,
-    "mean_contradiction_lift_pts": 24.8,
-    "mean_rag_token_deflation_pct": 49.5,
-    "top_standalone_model": "Gemini 2.5 Pro",
-    "top_standalone_score": 76,
-    "top_with_forge_model": "Gemini 3 Flash",
+    "mean_standalone_composite": 69.6,
+    "mean_with_forge_composite": 96.4,
+    "mean_composite_lift_pts": 26.8,
+    "mean_contradiction_lift_pts": 20.3,
+    "mean_rag_token_deflation_pct": 48,
+    "top_standalone_model": "GLM-5.4",
+    "top_standalone_score": 81,
+    "top_with_forge_model": "DeepSeek V4 Pro",
     "top_with_forge_score": 100
   },
   "models": [
     {
-      "model_id": "google/gemini-3-flash-preview",
+      "model_id": "deepseek/deepseek-v4-pro",
+      "safe_slug": "deepseek-v4-pro",
+      "display_name": "DeepSeek V4 Pro",
+      "creator": "DeepSeek",
+      "provider": "ollama",
+      "license_type": "open-weight",
+      "evaluated_at_utc": "2026-12-11T16:21:38Z",
+      "cases_evaluated": 40,
+      "standalone_composite": 73.9,
+      "with_forge_composite": 100,
+      "composite_lift_delta": 26.1,
+      "contradiction_catch": {
+        "standalone": 83.5,
+        "with_forge": 100,
+        "lift_delta": 16.5
+      },
+      "temporal_precedence": {
+        "standalone": 88,
+        "with_forge": 100,
+        "lift_delta": 12
+      },
+      "citation_fidelity": {
+        "standalone": 80,
+        "with_forge": 100,
+        "lift_delta": 20
+      },
+      "mcp_tool_use": {
+        "standalone": 44,
+        "with_forge": 100,
+        "lift_delta": 56
+      },
+      "tracks": {
+        "citation_fidelity": {
+          "standalone": 80,
+          "with_forge": 100,
+          "lift_delta": 20
+        },
+        "contradiction_catch": {
+          "standalone": 83.5,
+          "with_forge": 100,
+          "lift_delta": 16.5
+        },
+        "mcp_tool_use": {
+          "standalone": 44,
+          "with_forge": 100,
+          "lift_delta": 56
+        },
+        "temporal_precedence": {
+          "standalone": 88,
+          "with_forge": 100,
+          "lift_delta": 12
+        }
+      },
+      "prompt_tokens_standalone": 20901,
+      "prompt_tokens_with_forge": 63631,
+      "prompt_token_delta_pct": 204.4,
+      "rag_context_token_save_pct": 51,
+      "p50_latency_standalone_ms": 8618,
+      "p50_latency_with_forge_ms": 8110,
+      "cost_per_1k_standalone_usd": 1.59,
+      "cost_per_1k_with_forge_usd": 1.66,
+      "prompt_price_per_1m_usd": 0.55,
+      "completion_price_per_1m_usd": 2,
+      "receipt_file": "receipts/deepseek-v4-pro.jsonl",
+      "receipt_web_path": "/eval/receipts/deepseek-v4-pro.jsonl",
+      "receipt_github_url": "https://github.com/VoxellInc/rag-contradiction-benchmark/blob/main/leaderboard/receipts/deepseek-v4-pro.jsonl",
+      "receipt_sha256": "2469ab0baf67811fafb89126b6398bf433bac4126937326c439aae232690145f",
+      "receipt_row_count": 80
+    },
+    {
+      "model_id": "google/gemini-3-flash",
       "safe_slug": "vertex-google-gemini-3-flash-preview",
       "display_name": "Gemini 3 Flash",
-      "creator": "Google DeepMind",
+      "creator": "Google",
       "provider": "vertex",
       "license_type": "proprietary",
       "evaluated_at_utc": "2026-12-11T00:35:34Z",
@@ -97,7 +167,7 @@
       "model_id": "google/gemini-2.5-pro",
       "safe_slug": "vertex-google-gemini-2.5-pro",
       "display_name": "Gemini 2.5 Pro",
-      "creator": "Google DeepMind",
+      "creator": "Google",
       "provider": "vertex",
       "license_type": "proprietary",
       "evaluated_at_utc": "2026-12-11T00:37:45Z",
@@ -167,7 +237,7 @@
       "model_id": "google/gemini-2.5-flash",
       "safe_slug": "vertex-google-gemini-2.5-flash",
       "display_name": "Gemini 2.5 Flash",
-      "creator": "Google DeepMind",
+      "creator": "Google",
       "provider": "vertex",
       "license_type": "proprietary",
       "evaluated_at_utc": "2026-12-11T00:34:10Z",
@@ -231,6 +301,636 @@
       "receipt_web_path": "/eval/receipts/vertex-google-gemini-2.5-flash.jsonl",
       "receipt_github_url": "https://github.com/VoxellInc/rag-contradiction-benchmark/blob/main/leaderboard/receipts/vertex-google-gemini-2.5-flash.jsonl",
       "receipt_sha256": "75069b0842856df27b94d3e344e514e7428ea7e9da45a38203ec4f50d9064af6",
+      "receipt_row_count": 80
+    },
+    {
+      "model_id": "google/gemini-3.1-pro",
+      "safe_slug": "vertex-google-gemini-3.1-pro-preview",
+      "display_name": "Gemini 3.1 Pro",
+      "creator": "Google",
+      "provider": "vertex",
+      "license_type": "proprietary",
+      "evaluated_at_utc": "2026-12-11T16:30:14Z",
+      "cases_evaluated": 40,
+      "standalone_composite": 78.5,
+      "with_forge_composite": 97.5,
+      "composite_lift_delta": 19,
+      "contradiction_catch": {
+        "standalone": 96,
+        "with_forge": 100,
+        "lift_delta": 4
+      },
+      "temporal_precedence": {
+        "standalone": 88,
+        "with_forge": 100,
+        "lift_delta": 12
+      },
+      "citation_fidelity": {
+        "standalone": 100,
+        "with_forge": 90,
+        "lift_delta": -10
+      },
+      "mcp_tool_use": {
+        "standalone": 30,
+        "with_forge": 100,
+        "lift_delta": 70
+      },
+      "tracks": {
+        "citation_fidelity": {
+          "standalone": 100,
+          "with_forge": 90,
+          "lift_delta": -10
+        },
+        "contradiction_catch": {
+          "standalone": 96,
+          "with_forge": 100,
+          "lift_delta": 4
+        },
+        "mcp_tool_use": {
+          "standalone": 30,
+          "with_forge": 100,
+          "lift_delta": 70
+        },
+        "temporal_precedence": {
+          "standalone": 88,
+          "with_forge": 100,
+          "lift_delta": 12
+        }
+      },
+      "prompt_tokens_standalone": 21274,
+      "prompt_tokens_with_forge": 47938,
+      "prompt_token_delta_pct": 125.3,
+      "rag_context_token_save_pct": 49.5,
+      "p50_latency_standalone_ms": 9799,
+      "p50_latency_with_forge_ms": 8664,
+      "cost_per_1k_standalone_usd": 2.19,
+      "cost_per_1k_with_forge_usd": 4.2,
+      "prompt_price_per_1m_usd": 2,
+      "completion_price_per_1m_usd": 12,
+      "receipt_file": "receipts/vertex-google-gemini-3.1-pro-preview.jsonl",
+      "receipt_web_path": "/eval/receipts/vertex-google-gemini-3.1-pro-preview.jsonl",
+      "receipt_github_url": "https://github.com/VoxellInc/rag-contradiction-benchmark/blob/main/leaderboard/receipts/vertex-google-gemini-3.1-pro-preview.jsonl",
+      "receipt_sha256": "54e26ebf96374445a87f8bf5aad856f2c79afa4f44fe641de52ab693d7e0b9db",
+      "receipt_row_count": 80
+    },
+    {
+      "model_id": "google/gemma-4",
+      "safe_slug": "google-gemma-4",
+      "display_name": "Gemma 4",
+      "creator": "Google",
+      "provider": "ollama",
+      "license_type": "open-weight",
+      "evaluated_at_utc": "2026-12-11T16:35:55Z",
+      "cases_evaluated": 40,
+      "standalone_composite": 74.5,
+      "with_forge_composite": 97.5,
+      "composite_lift_delta": 23,
+      "contradiction_catch": {
+        "standalone": 100,
+        "with_forge": 100,
+        "lift_delta": 0
+      },
+      "temporal_precedence": {
+        "standalone": 88,
+        "with_forge": 100,
+        "lift_delta": 12
+      },
+      "citation_fidelity": {
+        "standalone": 100,
+        "with_forge": 90,
+        "lift_delta": -10
+      },
+      "mcp_tool_use": {
+        "standalone": 10,
+        "with_forge": 100,
+        "lift_delta": 90
+      },
+      "tracks": {
+        "citation_fidelity": {
+          "standalone": 100,
+          "with_forge": 90,
+          "lift_delta": -10
+        },
+        "contradiction_catch": {
+          "standalone": 100,
+          "with_forge": 100,
+          "lift_delta": 0
+        },
+        "mcp_tool_use": {
+          "standalone": 10,
+          "with_forge": 100,
+          "lift_delta": 90
+        },
+        "temporal_precedence": {
+          "standalone": 88,
+          "with_forge": 100,
+          "lift_delta": 12
+        }
+      },
+      "prompt_tokens_standalone": 21991,
+      "prompt_tokens_with_forge": 49560,
+      "prompt_token_delta_pct": 125.4,
+      "rag_context_token_save_pct": 48.2,
+      "p50_latency_standalone_ms": 8373,
+      "p50_latency_with_forge_ms": 9970,
+      "cost_per_1k_standalone_usd": 0.14,
+      "cost_per_1k_with_forge_usd": 0.29,
+      "prompt_price_per_1m_usd": 0.2,
+      "completion_price_per_1m_usd": 0.4,
+      "receipt_file": "receipts/google-gemma-4.jsonl",
+      "receipt_web_path": "/eval/receipts/google-gemma-4.jsonl",
+      "receipt_github_url": "https://github.com/VoxellInc/rag-contradiction-benchmark/blob/main/leaderboard/receipts/google-gemma-4.jsonl",
+      "receipt_sha256": "026f16666d92cd6c681f10c7256c751a603cfd29bd565e6d5ab4de8d67ffdb22",
+      "receipt_row_count": 80
+    },
+    {
+      "model_id": "mistralai/mistral-large-4",
+      "safe_slug": "mistral-large-4",
+      "display_name": "Mistral Large 4",
+      "creator": "Mistral",
+      "provider": "ollama",
+      "license_type": "proprietary",
+      "evaluated_at_utc": "2026-12-11T16:53:29Z",
+      "cases_evaluated": 40,
+      "standalone_composite": 66.1,
+      "with_forge_composite": 97.5,
+      "composite_lift_delta": 31.4,
+      "contradiction_catch": {
+        "standalone": 57,
+        "with_forge": 100,
+        "lift_delta": 43
+      },
+      "temporal_precedence": {
+        "standalone": 78,
+        "with_forge": 100,
+        "lift_delta": 22
+      },
+      "citation_fidelity": {
+        "standalone": 90,
+        "with_forge": 90,
+        "lift_delta": 0
+      },
+      "mcp_tool_use": {
+        "standalone": 39.3,
+        "with_forge": 100,
+        "lift_delta": 60.7
+      },
+      "tracks": {
+        "citation_fidelity": {
+          "standalone": 90,
+          "with_forge": 90,
+          "lift_delta": 0
+        },
+        "contradiction_catch": {
+          "standalone": 57,
+          "with_forge": 100,
+          "lift_delta": 43
+        },
+        "mcp_tool_use": {
+          "standalone": 39.3,
+          "with_forge": 100,
+          "lift_delta": 60.7
+        },
+        "temporal_precedence": {
+          "standalone": 78,
+          "with_forge": 100,
+          "lift_delta": 22
+        }
+      },
+      "prompt_tokens_standalone": 21332,
+      "prompt_tokens_with_forge": 85148,
+      "prompt_token_delta_pct": 299.2,
+      "rag_context_token_save_pct": 50.2,
+      "p50_latency_standalone_ms": 15327,
+      "p50_latency_with_forge_ms": 14045,
+      "cost_per_1k_standalone_usd": 2.29,
+      "cost_per_1k_with_forge_usd": 2.99,
+      "prompt_price_per_1m_usd": 0.7,
+      "completion_price_per_1m_usd": 2.1,
+      "receipt_file": "receipts/mistral-large-4.jsonl",
+      "receipt_web_path": "/eval/receipts/mistral-large-4.jsonl",
+      "receipt_github_url": "https://github.com/VoxellInc/rag-contradiction-benchmark/blob/main/leaderboard/receipts/mistral-large-4.jsonl",
+      "receipt_sha256": "22f1dc39482716cfdfc760d76617b6068e6221d31db5cdcdabe912f6a973f1bd",
+      "receipt_row_count": 80
+    },
+    {
+      "model_id": "moonshotai/kimi-k3.1-pro",
+      "safe_slug": "moonshot-kimi-k3.1-pro",
+      "display_name": "Kimi K3.1 Pro",
+      "creator": "Moonshot AI",
+      "provider": "ollama",
+      "license_type": "open-weight",
+      "evaluated_at_utc": "2026-12-11T16:42:53Z",
+      "cases_evaluated": 40,
+      "standalone_composite": 68.5,
+      "with_forge_composite": 97.4,
+      "composite_lift_delta": 28.9,
+      "contradiction_catch": {
+        "standalone": 60,
+        "with_forge": 100,
+        "lift_delta": 40
+      },
+      "temporal_precedence": {
+        "standalone": 70,
+        "with_forge": 100,
+        "lift_delta": 30
+      },
+      "citation_fidelity": {
+        "standalone": 100,
+        "with_forge": 90,
+        "lift_delta": -10
+      },
+      "mcp_tool_use": {
+        "standalone": 44,
+        "with_forge": 99.5,
+        "lift_delta": 55.5
+      },
+      "tracks": {
+        "citation_fidelity": {
+          "standalone": 100,
+          "with_forge": 90,
+          "lift_delta": -10
+        },
+        "contradiction_catch": {
+          "standalone": 60,
+          "with_forge": 100,
+          "lift_delta": 40
+        },
+        "mcp_tool_use": {
+          "standalone": 44,
+          "with_forge": 99.5,
+          "lift_delta": 55.5
+        },
+        "temporal_precedence": {
+          "standalone": 70,
+          "with_forge": 100,
+          "lift_delta": 30
+        }
+      },
+      "prompt_tokens_standalone": 26054,
+      "prompt_tokens_with_forge": 60591,
+      "prompt_token_delta_pct": 132.6,
+      "rag_context_token_save_pct": 41.1,
+      "p50_latency_standalone_ms": 12773,
+      "p50_latency_with_forge_ms": 12719,
+      "cost_per_1k_standalone_usd": 8.45,
+      "cost_per_1k_with_forge_usd": 6.2,
+      "prompt_price_per_1m_usd": 0.253,
+      "completion_price_per_1m_usd": 8.1,
+      "receipt_file": "receipts/moonshot-kimi-k3.1-pro.jsonl",
+      "receipt_web_path": "/eval/receipts/moonshot-kimi-k3.1-pro.jsonl",
+      "receipt_github_url": "https://github.com/VoxellInc/rag-contradiction-benchmark/blob/main/leaderboard/receipts/moonshot-kimi-k3.1-pro.jsonl",
+      "receipt_sha256": "f06d5b6dd892b5852d876ad7bcb39223ffb996b58b7964f26fdd2a24374e3993",
+      "receipt_row_count": 80
+    },
+    {
+      "model_id": "minimax/minimax-m3",
+      "safe_slug": "minimax-m3",
+      "display_name": "MiniMax M3",
+      "creator": "MiniMax",
+      "provider": "ollama",
+      "license_type": "open-weight",
+      "evaluated_at_utc": "2026-12-11T16:30:16Z",
+      "cases_evaluated": 40,
+      "standalone_composite": 72.8,
+      "with_forge_composite": 95,
+      "composite_lift_delta": 22.2,
+      "contradiction_catch": {
+        "standalone": 96,
+        "with_forge": 100,
+        "lift_delta": 4
+      },
+      "temporal_precedence": {
+        "standalone": 82,
+        "with_forge": 100,
+        "lift_delta": 18
+      },
+      "citation_fidelity": {
+        "standalone": 90,
+        "with_forge": 80,
+        "lift_delta": -10
+      },
+      "mcp_tool_use": {
+        "standalone": 23.3,
+        "with_forge": 100,
+        "lift_delta": 76.7
+      },
+      "tracks": {
+        "citation_fidelity": {
+          "standalone": 90,
+          "with_forge": 80,
+          "lift_delta": -10
+        },
+        "contradiction_catch": {
+          "standalone": 96,
+          "with_forge": 100,
+          "lift_delta": 4
+        },
+        "mcp_tool_use": {
+          "standalone": 23.3,
+          "with_forge": 100,
+          "lift_delta": 76.7
+        },
+        "temporal_precedence": {
+          "standalone": 82,
+          "with_forge": 100,
+          "lift_delta": 18
+        }
+      },
+      "prompt_tokens_standalone": 26599,
+      "prompt_tokens_with_forge": 60986,
+      "prompt_token_delta_pct": 129.3,
+      "rag_context_token_save_pct": 40.5,
+      "p50_latency_standalone_ms": 5004,
+      "p50_latency_with_forge_ms": 7051,
+      "cost_per_1k_standalone_usd": 0.75,
+      "cost_per_1k_with_forge_usd": 1.16,
+      "prompt_price_per_1m_usd": 0.3,
+      "completion_price_per_1m_usd": 1.2,
+      "receipt_file": "receipts/minimax-m3.jsonl",
+      "receipt_web_path": "/eval/receipts/minimax-m3.jsonl",
+      "receipt_github_url": "https://github.com/VoxellInc/rag-contradiction-benchmark/blob/main/leaderboard/receipts/minimax-m3.jsonl",
+      "receipt_sha256": "f946205a60ef42c797bf62572def305313ba240b00a7a26f255c50129998ee6d",
+      "receipt_row_count": 80
+    },
+    {
+      "model_id": "deepseek/deepseek-v4.1-flash",
+      "safe_slug": "deepseek-v4.1-flash",
+      "display_name": "DeepSeek V4.1 Flash",
+      "creator": "DeepSeek",
+      "provider": "ollama",
+      "license_type": "open-weight",
+      "evaluated_at_utc": "2026-12-11T16:23:29Z",
+      "cases_evaluated": 40,
+      "standalone_composite": 72,
+      "with_forge_composite": 95,
+      "composite_lift_delta": 23,
+      "contradiction_catch": {
+        "standalone": 88,
+        "with_forge": 100,
+        "lift_delta": 12
+      },
+      "temporal_precedence": {
+        "standalone": 76,
+        "with_forge": 100,
+        "lift_delta": 24
+      },
+      "citation_fidelity": {
+        "standalone": 90,
+        "with_forge": 80,
+        "lift_delta": -10
+      },
+      "mcp_tool_use": {
+        "standalone": 34,
+        "with_forge": 100,
+        "lift_delta": 66
+      },
+      "tracks": {
+        "citation_fidelity": {
+          "standalone": 90,
+          "with_forge": 80,
+          "lift_delta": -10
+        },
+        "contradiction_catch": {
+          "standalone": 88,
+          "with_forge": 100,
+          "lift_delta": 12
+        },
+        "mcp_tool_use": {
+          "standalone": 34,
+          "with_forge": 100,
+          "lift_delta": 66
+        },
+        "temporal_precedence": {
+          "standalone": 76,
+          "with_forge": 100,
+          "lift_delta": 24
+        }
+      },
+      "prompt_tokens_standalone": 21981,
+      "prompt_tokens_with_forge": 70600,
+      "prompt_token_delta_pct": 221.2,
+      "rag_context_token_save_pct": 48.9,
+      "p50_latency_standalone_ms": 4374,
+      "p50_latency_with_forge_ms": 4771,
+      "cost_per_1k_standalone_usd": 0.24,
+      "cost_per_1k_with_forge_usd": 0.46,
+      "prompt_price_per_1m_usd": 0.12,
+      "completion_price_per_1m_usd": 0.48,
+      "receipt_file": "receipts/deepseek-v4.1-flash.jsonl",
+      "receipt_web_path": "/eval/receipts/deepseek-v4.1-flash.jsonl",
+      "receipt_github_url": "https://github.com/VoxellInc/rag-contradiction-benchmark/blob/main/leaderboard/receipts/deepseek-v4.1-flash.jsonl",
+      "receipt_sha256": "7717385c2a259b484b8b7814a5b374f4946f1be96da86d2271dfc8f362a3c6ef",
+      "receipt_row_count": 80
+    },
+    {
+      "model_id": "nvidia/nemotron-3-ultra",
+      "safe_slug": "nvidia-nemotron-3-ultra",
+      "display_name": "Nemotron 3 Ultra",
+      "creator": "NVIDIA",
+      "provider": "ollama",
+      "license_type": "open-weight",
+      "evaluated_at_utc": "2026-12-11T17:14:31Z",
+      "cases_evaluated": 40,
+      "standalone_composite": 65.5,
+      "with_forge_composite": 94.8,
+      "composite_lift_delta": 29.3,
+      "contradiction_catch": {
+        "standalone": 93,
+        "with_forge": 97,
+        "lift_delta": 4
+      },
+      "temporal_precedence": {
+        "standalone": 79,
+        "with_forge": 100,
+        "lift_delta": 21
+      },
+      "citation_fidelity": {
+        "standalone": 90,
+        "with_forge": 82,
+        "lift_delta": -8
+      },
+      "mcp_tool_use": {
+        "standalone": 0,
+        "with_forge": 100,
+        "lift_delta": 100
+      },
+      "tracks": {
+        "citation_fidelity": {
+          "standalone": 90,
+          "with_forge": 82,
+          "lift_delta": -8
+        },
+        "contradiction_catch": {
+          "standalone": 93,
+          "with_forge": 97,
+          "lift_delta": 4
+        },
+        "mcp_tool_use": {
+          "standalone": 0,
+          "with_forge": 100,
+          "lift_delta": 100
+        },
+        "temporal_precedence": {
+          "standalone": 79,
+          "with_forge": 100,
+          "lift_delta": 21
+        }
+      },
+      "prompt_tokens_standalone": 22920,
+      "prompt_tokens_with_forge": 68229,
+      "prompt_token_delta_pct": 197.7,
+      "rag_context_token_save_pct": 48.9,
+      "p50_latency_standalone_ms": 16859,
+      "p50_latency_with_forge_ms": 16651,
+      "cost_per_1k_standalone_usd": 0.81,
+      "cost_per_1k_with_forge_usd": 1.08,
+      "prompt_price_per_1m_usd": 0.3,
+      "completion_price_per_1m_usd": 1.2,
+      "receipt_file": "receipts/nvidia-nemotron-3-ultra.jsonl",
+      "receipt_web_path": "/eval/receipts/nvidia-nemotron-3-ultra.jsonl",
+      "receipt_github_url": "https://github.com/VoxellInc/rag-contradiction-benchmark/blob/main/leaderboard/receipts/nvidia-nemotron-3-ultra.jsonl",
+      "receipt_sha256": "167db862691a41db352454e734b929649fc4159180b78053edbeabec0158a010",
+      "receipt_row_count": 80
+    },
+    {
+      "model_id": "z-ai/glm-5.4",
+      "safe_slug": "zai-glm-5.4",
+      "display_name": "GLM-5.4",
+      "creator": "Z.ai",
+      "provider": "ollama",
+      "license_type": "open-weight",
+      "evaluated_at_utc": "2026-12-11T16:59:11Z",
+      "cases_evaluated": 40,
+      "standalone_composite": 81,
+      "with_forge_composite": 92.5,
+      "composite_lift_delta": 11.5,
+      "contradiction_catch": {
+        "standalone": 96,
+        "with_forge": 100,
+        "lift_delta": 4
+      },
+      "temporal_precedence": {
+        "standalone": 94,
+        "with_forge": 100,
+        "lift_delta": 6
+      },
+      "citation_fidelity": {
+        "standalone": 90,
+        "with_forge": 70,
+        "lift_delta": -20
+      },
+      "mcp_tool_use": {
+        "standalone": 44,
+        "with_forge": 100,
+        "lift_delta": 56
+      },
+      "tracks": {
+        "citation_fidelity": {
+          "standalone": 90,
+          "with_forge": 70,
+          "lift_delta": -20
+        },
+        "contradiction_catch": {
+          "standalone": 96,
+          "with_forge": 100,
+          "lift_delta": 4
+        },
+        "mcp_tool_use": {
+          "standalone": 44,
+          "with_forge": 100,
+          "lift_delta": 56
+        },
+        "temporal_precedence": {
+          "standalone": 94,
+          "with_forge": 100,
+          "lift_delta": 6
+        }
+      },
+      "prompt_tokens_standalone": 20872,
+      "prompt_tokens_with_forge": 60104,
+      "prompt_token_delta_pct": 188,
+      "rag_context_token_save_pct": 51.1,
+      "p50_latency_standalone_ms": 4620,
+      "p50_latency_with_forge_ms": 7118,
+      "cost_per_1k_standalone_usd": 3.24,
+      "cost_per_1k_with_forge_usd": 5.23,
+      "prompt_price_per_1m_usd": 1.4,
+      "completion_price_per_1m_usd": 4.4,
+      "receipt_file": "receipts/zai-glm-5.4.jsonl",
+      "receipt_web_path": "/eval/receipts/zai-glm-5.4.jsonl",
+      "receipt_github_url": "https://github.com/VoxellInc/rag-contradiction-benchmark/blob/main/leaderboard/receipts/zai-glm-5.4.jsonl",
+      "receipt_sha256": "ba5339a3eba688cc68d4eda3c33f2726d743c0380b64362475cadc380f569c7a",
+      "receipt_row_count": 80
+    },
+    {
+      "model_id": "openai/gpt-oss",
+      "safe_slug": "openai-gpt-oss",
+      "display_name": "OpenAI GPT-OSS",
+      "creator": "OpenAI",
+      "provider": "ollama",
+      "license_type": "open-weight",
+      "evaluated_at_utc": "2026-12-11T16:55:28Z",
+      "cases_evaluated": 40,
+      "standalone_composite": 47.4,
+      "with_forge_composite": 86.3,
+      "composite_lift_delta": 38.9,
+      "contradiction_catch": {
+        "standalone": 31.5,
+        "with_forge": 94,
+        "lift_delta": 62.5
+      },
+      "temporal_precedence": {
+        "standalone": 58,
+        "with_forge": 94,
+        "lift_delta": 36
+      },
+      "citation_fidelity": {
+        "standalone": 100,
+        "with_forge": 76,
+        "lift_delta": -24
+      },
+      "mcp_tool_use": {
+        "standalone": 0,
+        "with_forge": 81,
+        "lift_delta": 81
+      },
+      "tracks": {
+        "citation_fidelity": {
+          "standalone": 100,
+          "with_forge": 76,
+          "lift_delta": -24
+        },
+        "contradiction_catch": {
+          "standalone": 31.5,
+          "with_forge": 94,
+          "lift_delta": 62.5
+        },
+        "mcp_tool_use": {
+          "standalone": 0,
+          "with_forge": 81,
+          "lift_delta": 81
+        },
+        "temporal_precedence": {
+          "standalone": 58,
+          "with_forge": 94,
+          "lift_delta": 36
+        }
+      },
+      "prompt_tokens_standalone": 23072,
+      "prompt_tokens_with_forge": 55153,
+      "prompt_token_delta_pct": 139,
+      "rag_context_token_save_pct": 46.6,
+      "p50_latency_standalone_ms": 3489,
+      "p50_latency_with_forge_ms": 3848,
+      "cost_per_1k_standalone_usd": 0.15,
+      "cost_per_1k_with_forge_usd": 0.25,
+      "prompt_price_per_1m_usd": 0.09,
+      "completion_price_per_1m_usd": 0.36,
+      "receipt_file": "receipts/openai-gpt-oss.jsonl",
+      "receipt_web_path": "/eval/receipts/openai-gpt-oss.jsonl",
+      "receipt_github_url": "https://github.com/VoxellInc/rag-contradiction-benchmark/blob/main/leaderboard/receipts/openai-gpt-oss.jsonl",
+      "receipt_sha256": "624252a0516f4b219c22aac0bbd03e0a15cfb48f7f902ade07e29c40e24af8ca",
       "receipt_row_count": 80
     }
   ]

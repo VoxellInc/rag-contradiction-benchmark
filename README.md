@@ -1,4 +1,4 @@
-# Enterprise RAG Contradiction, Corpus Subspace Conditioning & Voronoi Retrieval Benchmark (`v1.1.0`)
+# Enterprise RAG Contradiction, Corpus Subspace Conditioning & Voronoi Retrieval Benchmark (`v1.2.0`)
 
 [![AI Docs Truth](https://api.voxell.ai/badge/voxell.ai.svg)](https://voxell.ai/audit/voxell-ai/)
 [![Data License: CC-BY-4.0](https://img.shields.io/badge/data-CC--BY--4.0-0d6b4a)](https://creativecommons.org/licenses/by/4.0/)
@@ -8,6 +8,7 @@ Open `CC-BY-4.0` benchmark dataset, empirical research paper ([`PAPER.md`](PAPER
 
 - **Empirical Study (`v1.1.0`):** [`PAPER.md`](PAPER.md) - *Corpus Subspace Conditioning (`C_corpus`), Pre-Synthesis Contradiction Detection, and Voronoi Bridge Retrieval Across 108 Developer Documentation Corpora (2026 Empirical Study)*
 - **Interactive Benchmark Writeup:** [https://voxell.ai/compare/rag-contradiction-detection-benchmark/](https://voxell.ai/compare/rag-contradiction-detection-benchmark/)
+- **Live Frontier LLM Contradiction & MCP Leaderboard (`13` Models, `1,040` SHA-256 Receipts):** [https://voxell.ai/leaderboard/](https://voxell.ai/leaderboard/)
 - **Live 108-Domain AI Documentation Truth Leaderboard:** [https://voxell.ai/audit/](https://voxell.ai/audit/)
 
 ## Why Standard Vector RAG Fails on Living Corpora
@@ -55,7 +56,7 @@ No API key, account, or third-party Python dependencies required:
 
 ## Frontier LLM Dual-Mode Leaderboard Harness (`cmd/voxell-llm-eval`)
 
-`leaderboard/cases.jsonl` (`40` frozen cases, `10` per track) and the pure Go harness `cmd/voxell-llm-eval` benchmark frontier models side by side in **Standalone Naive RAG** vs **+ Voxell Forge** across Cross-Document Contradiction Catch, Stale-Policy Temporal Precedence, Exact Citation & Abstention Traps, and live Streamable HTTP MCP tool calls (`POST https://api.voxell.ai/mcp`):
+`leaderboard/cases.jsonl` (`40` frozen cases, `10` per track) and the pure Go harness `cmd/voxell-llm-eval` benchmark `13` frontier models across `8` AI labs (`1,040` SHA-256 JSONL receipts in `leaderboard/receipts/*.jsonl` and `leaderboard/results.json`) side by side in **Standalone Naive RAG** (`69.6/100` mean) vs **+ Voxell Forge** (`96.4/100` mean, `+26.8` pts mean lift) across Cross-Document Contradiction Catch, Stale-Policy Temporal Precedence, Exact Citation & Abstention Traps, and live Streamable HTTP MCP tool calls (`POST https://api.voxell.ai/mcp`):
 
 ```bash
 # Verify dataset schema, zero-dash hygiene, and deterministic unit tests
@@ -63,11 +64,11 @@ go test ./...
 go build -o bin/voxell-llm-eval ./cmd/voxell-llm-eval
 ./bin/voxell-llm-eval -verify-cases
 
-# Discover live frontier model slugs & pricing on OpenRouter
+# Discover verified frontier model roster & pricing
 ./bin/voxell-llm-eval -discover-models
 
-# Run full OpenRouter frontier roster (reads OPENROUTER_API_KEY from ~/.config/openrouter.env)
-./bin/voxell-llm-eval -roster frontier -workers 6
+# Run Ollama Cloud + Vertex AI frontier sweep
+./bin/voxell-llm-eval -roster full-sweep -workers 3 -merge-existing
 ```
 
 ## Keyless MCP & Autonomous Agent Storefronts (`ZeroClick`)

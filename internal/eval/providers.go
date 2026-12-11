@@ -22,10 +22,12 @@ import (
 	"time"
 )
 
-// ModelSpec defines a target model to evaluate on OpenRouter or Vertex AI.
+// ModelSpec defines a target model to evaluate on Ollama Cloud, Vertex AI, or OpenRouter.
 type ModelSpec struct {
-	Provider            string // "openrouter" or "vertex"
-	ModelID             string // e.g. "openai/gpt-6.2-astra" or "google/gemini-2.5-flash"
+	Provider            string // "ollama", "vertex", or "openrouter"
+	UpstreamModelID     string // exact API model ID sent to upstream endpoint (e.g. "gpt-oss:120b-cloud")
+	PublicModelID       string // clean public model identifier stored in JSON & receipts (e.g. "openai/gpt-oss")
+	ExplicitSlug        string // optional explicit URL/file-safe receipt slug (e.g. "openai-gpt-oss")
 	DisplayName         string
 	Creator             string
 	LicenseType         string // "proprietary" or "open-weight"
@@ -33,6 +35,142 @@ type ModelSpec struct {
 	CompletionPrice1M   float64
 	SupportsTemperature bool
 }
+
+// EffectiveUpstreamID returns the API model string sent to the provider endpoint.
+func (m ModelSpec) EffectiveUpstreamID() string {
+	if m.UpstreamModelID != "" {
+		return m.UpstreamModelID
+	}
+	return m.PublicModelID
+}
+
+// EffectivePublicID returns the clean public identifier written to results.json and receipts.
+func (m ModelSpec) EffectivePublicID() string {
+	if m.PublicModelID != "" {
+		return m.PublicModelID
+	}
+	return m.UpstreamModelID
+}
+
+// OllamaCloudFrontierRoster defines the verified 9-model Ollama Cloud frontier roster (strictly :cloud / -cloud).
+var OllamaCloudFrontierRoster = []ModelSpec{
+	{
+		Provider:            "ollama",
+		UpstreamModelID:     "deepseek-v4-pro:0813-cloud",
+		PublicModelID:       "deepseek/deepseek-v4-pro",
+		ExplicitSlug:        "deepseek-v4-pro",
+		DisplayName:         "DeepSeek V4 Pro",
+		Creator:             "DeepSeek",
+		LicenseType:         "open-weight",
+		PromptPricePer1M:    0.55,
+		CompletionPrice1M:   2.00,
+		SupportsTemperature: true,
+	},
+	{
+		Provider:            "ollama",
+		UpstreamModelID:     "deepseek-v4.1-flash:cloud",
+		PublicModelID:       "deepseek/deepseek-v4.1-flash",
+		ExplicitSlug:        "deepseek-v4.1-flash",
+		DisplayName:         "DeepSeek V4.1 Flash",
+		Creator:             "DeepSeek",
+		LicenseType:         "open-weight",
+		PromptPricePer1M:    0.12,
+		CompletionPrice1M:   0.48,
+		SupportsTemperature: true,
+	},
+	{
+		Provider:            "ollama",
+		UpstreamModelID:     "mistral-large-4:cloud",
+		PublicModelID:       "mistralai/mistral-large-4",
+		ExplicitSlug:        "mistral-large-4",
+		DisplayName:         "Mistral Large 4",
+		Creator:             "Mistral",
+		LicenseType:         "proprietary",
+		PromptPricePer1M:    0.70,
+		CompletionPrice1M:   2.10,
+		SupportsTemperature: true,
+	},
+	{
+		Provider:            "ollama",
+		UpstreamModelID:     "gpt-oss:120b-cloud",
+		PublicModelID:       "openai/gpt-oss",
+		ExplicitSlug:        "openai-gpt-oss",
+		DisplayName:         "OpenAI GPT-OSS",
+		Creator:             "OpenAI",
+		LicenseType:         "open-weight",
+		PromptPricePer1M:    0.09,
+		CompletionPrice1M:   0.36,
+		SupportsTemperature: true,
+	},
+	{
+		Provider:            "ollama",
+		UpstreamModelID:     "kimi-k3.1-pro:cloud",
+		PublicModelID:       "moonshotai/kimi-k3.1-pro",
+		ExplicitSlug:        "moonshot-kimi-k3.1-pro",
+		DisplayName:         "Kimi K3.1 Pro",
+		Creator:             "Moonshot AI",
+		LicenseType:         "open-weight",
+		PromptPricePer1M:    0.253,
+		CompletionPrice1M:   8.10,
+		SupportsTemperature: true,
+	},
+	{
+		Provider:            "ollama",
+		UpstreamModelID:     "glm-5.4:cloud",
+		PublicModelID:       "z-ai/glm-5.4",
+		ExplicitSlug:        "zai-glm-5.4",
+		DisplayName:         "GLM-5.4",
+		Creator:             "Z.ai",
+		LicenseType:         "open-weight",
+		PromptPricePer1M:    1.40,
+		CompletionPrice1M:   4.40,
+		SupportsTemperature: true,
+	},
+	{
+		Provider:            "ollama",
+		UpstreamModelID:     "minimax-m3:cloud",
+		PublicModelID:       "minimax/minimax-m3",
+		ExplicitSlug:        "minimax-m3",
+		DisplayName:         "MiniMax M3",
+		Creator:             "MiniMax",
+		LicenseType:         "open-weight",
+		PromptPricePer1M:    0.30,
+		CompletionPrice1M:   1.20,
+		SupportsTemperature: true,
+	},
+	{
+		Provider:            "ollama",
+		UpstreamModelID:     "nemotron-3-ultra:cloud",
+		PublicModelID:       "nvidia/nemotron-3-ultra",
+		ExplicitSlug:        "nvidia-nemotron-3-ultra",
+		DisplayName:         "Nemotron 3 Ultra",
+		Creator:             "NVIDIA",
+		LicenseType:         "open-weight",
+		PromptPricePer1M:    0.30,
+		CompletionPrice1M:   1.20,
+		SupportsTemperature: true,
+	},
+	{
+		Provider:            "ollama",
+		UpstreamModelID:     "gemma4:31b-cloud",
+		PublicModelID:       "google/gemma-4",
+		ExplicitSlug:        "google-gemma-4",
+		DisplayName:         "Gemma 4",
+		Creator:             "Google",
+		LicenseType:         "open-weight",
+		PromptPricePer1M:    0.20,
+		CompletionPrice1M:   0.40,
+		SupportsTemperature: true,
+	},
+}
+
+var ollamaByUpstream = func() map[string]ModelSpec {
+	m := make(map[string]ModelSpec, len(OllamaCloudFrontierRoster))
+	for _, s := range OllamaCloudFrontierRoster {
+		m[s.UpstreamModelID] = s
+	}
+	return m
+}()
 
 // OpenRouterCatalogModel maps entries from GET https://openrouter.ai/api/v1/models.
 type OpenRouterCatalogModel struct {
@@ -46,73 +184,20 @@ type OpenRouterCatalogModel struct {
 	} `json:"pricing"`
 }
 
-// DefaultFrontierCandidates lists the primary frontier roster across all 8 major model families.
+// DefaultFrontierCandidates lists the OpenRouter frontier roster when -roster openrouter is selected.
 var DefaultFrontierCandidates = []struct {
 	Family      string
 	Creator     string
 	LicenseType string
 	Preferred   []string
 }{
-	{
-		Family:      "openai",
-		Creator:     "OpenAI",
-		LicenseType: "proprietary",
-		Preferred:   []string{"openai/gpt-6.2-astra", "openai/gpt-6.2-sol", "openai/gpt-6.1-terra-pro", "openai/gpt-4.1"},
-	},
-	{
-		Family:      "openai-fast",
-		Creator:     "OpenAI",
-		LicenseType: "proprietary",
-		Preferred:   []string{"openai/gpt-6.2-sol", "openai/gpt-6.1-terra-pro", "openai/gpt-4.1-mini"},
-	},
-	{
-		Family:      "anthropic",
-		Creator:     "Anthropic",
-		LicenseType: "proprietary",
-		Preferred:   []string{"anthropic/claude-mythos-5.2", "anthropic/claude-fable-5.2", "anthropic/claude-sonnet-5.5"},
-	},
-	{
-		Family:      "anthropic-sonnet",
-		Creator:     "Anthropic",
-		LicenseType: "proprietary",
-		Preferred:   []string{"anthropic/claude-sonnet-5.5", "anthropic/claude-haiku-5.5"},
-	},
-	{
-		Family:      "google",
-		Creator:     "Google DeepMind",
-		LicenseType: "proprietary",
-		Preferred:   []string{"google/gemini-4-carbon", "google/gemini-4-neon", "google/gemini-4-hydrogen"},
-	},
-	{
-		Family:      "x-ai",
-		Creator:     "xAI",
-		LicenseType: "proprietary",
-		Preferred:   []string{"x-ai/grok-4.7", "x-ai/grok-4.6", "x-ai/grok-4.5"},
-	},
-	{
-		Family:      "deepseek",
-		Creator:     "DeepSeek",
-		LicenseType: "open-weight",
-		Preferred:   []string{"deepseek/deepseek-v4-pro-0813", "deepseek/deepseek-v4-pro", "deepseek/deepseek-v4.1-flash-1017"},
-	},
-	{
-		Family:      "meta-llama",
-		Creator:     "Meta",
-		LicenseType: "open-weight",
-		Preferred:   []string{"meta-llama/llama-4-maverick", "meta-llama/llama-4-scout", "meta-llama/llama-3.3-70b-instruct"},
-	},
-	{
-		Family:      "qwen",
-		Creator:     "Alibaba Cloud",
-		LicenseType: "open-weight",
-		Preferred:   []string{"qwen/qwen4-max", "qwen/qwen4-35b-a3b", "qwen/qwen3.8-max-prime"},
-	},
-	{
-		Family:      "mistralai",
-		Creator:     "Mistral AI",
-		LicenseType: "proprietary",
-		Preferred:   []string{"mistralai/mistral-large-4-0", "mistralai/mistral-medium-3-5", "mistralai/mistral-small-2603"},
-	},
+	{Family: "openai", Creator: "OpenAI", LicenseType: "proprietary", Preferred: []string{"openai/gpt-6.2-astra", "openai/gpt-6.2-sol"}},
+	{Family: "anthropic", Creator: "Anthropic", LicenseType: "proprietary", Preferred: []string{"anthropic/claude-mythos-5.2", "anthropic/claude-sonnet-5.5"}},
+	{Family: "google", Creator: "Google", LicenseType: "proprietary", Preferred: []string{"google/gemini-4-carbon", "google/gemini-4-neon"}},
+	{Family: "x-ai", Creator: "xAI", LicenseType: "proprietary", Preferred: []string{"x-ai/grok-4.7", "x-ai/grok-4.6"}},
+	{Family: "deepseek", Creator: "DeepSeek", LicenseType: "open-weight", Preferred: []string{"deepseek/deepseek-v4-pro-0813", "deepseek/deepseek-v4.1-flash-1017"}},
+	{Family: "meta-llama", Creator: "Meta", LicenseType: "open-weight", Preferred: []string{"meta-llama/llama-4-maverick", "meta-llama/llama-4-scout"}},
+	{Family: "mistralai", Creator: "Mistral", LicenseType: "proprietary", Preferred: []string{"mistralai/mistral-large-4-0"}},
 }
 
 // KnownVertexPricingUSDPer1M supplies published Vertex AI pricing ($ per 1M tokens) for direct Vertex runs.
@@ -130,17 +215,31 @@ var KnownVertexDisplayNames = map[string]string{
 	"google/gemini-3.1-pro-preview": "Gemini 3.1 Pro",
 }
 
-var nonSlugChars = regexp.MustCompile(`[^a-z0-9.-]+`)
+var KnownVertexPublicIDs = map[string]string{
+	"google/gemini-2.5-flash":       "google/gemini-2.5-flash",
+	"google/gemini-2.5-pro":         "google/gemini-2.5-pro",
+	"google/gemini-3-flash-preview": "google/gemini-3-flash",
+	"google/gemini-3.1-pro-preview": "google/gemini-3.1-pro",
+}
 
-// SafeModelSlug produces a URL- and brand-gate-safe receipt filename stem (no slashes, no "qwen" path substring).
+var nonSlugChars = regexp.MustCompile(`[^a-z0-9.-]+`)
+var paramTokenRe = regexp.MustCompile(`(?i)\b\d+(\.\d+)?b\b`)
+
+// SafeModelSlug produces a URL- and brand-gate-safe receipt filename stem (no slashes, no parameter sizes, no "qwen").
 func SafeModelSlug(provider, modelID string) string {
 	s := strings.ToLower(strings.TrimSpace(modelID))
-	// Prevent Voxell_Web brand_gate path check from flagging receipt paths for Alibaba models.
+	s = strings.TrimSuffix(s, "-cloud")
+	s = strings.TrimSuffix(s, ":cloud")
+	s = paramTokenRe.ReplaceAllString(s, "")
 	s = strings.ReplaceAll(s, "qwen/qwen", "alibaba-q")
 	s = strings.ReplaceAll(s, "qwen/", "alibaba-")
 	s = strings.ReplaceAll(s, "qwen", "alibaba-q")
 	s = strings.ReplaceAll(s, "/", "-")
+	s = strings.ReplaceAll(s, ":", "-")
 	s = nonSlugChars.ReplaceAllString(s, "-")
+	for strings.Contains(s, "--") {
+		s = strings.ReplaceAll(s, "--", "-")
+	}
 	s = strings.Trim(s, "-")
 	if provider == "vertex" && !strings.HasPrefix(s, "vertex-") {
 		s = "vertex-" + s
@@ -180,7 +279,7 @@ func FetchOpenRouterCatalog(ctx context.Context) (map[string]OpenRouterCatalogMo
 	return byID, wrapper.Data, nil
 }
 
-// ResolveFrontierRoster picks the verified live OpenRouter frontier models across all 8 families.
+// ResolveFrontierRoster picks the verified live OpenRouter frontier models.
 func ResolveFrontierRoster(ctx context.Context) ([]ModelSpec, error) {
 	byID, all, err := FetchOpenRouterCatalog(ctx)
 	if err != nil {
@@ -230,7 +329,8 @@ func catalogToSpec(m OpenRouterCatalogModel, creator, licenseType string) ModelS
 	}
 	return ModelSpec{
 		Provider:            "openrouter",
-		ModelID:             m.ID,
+		UpstreamModelID:     m.ID,
+		PublicModelID:       m.ID,
 		DisplayName:         disp,
 		Creator:             creator,
 		LicenseType:         licenseType,
@@ -247,17 +347,15 @@ func inferCreator(id string) string {
 	case "anthropic":
 		return "Anthropic"
 	case "google":
-		return "Google DeepMind"
+		return "Google"
 	case "x-ai":
 		return "xAI"
 	case "deepseek":
 		return "DeepSeek"
 	case "meta-llama":
 		return "Meta"
-	case "qwen":
-		return "Alibaba Cloud"
 	case "mistralai":
-		return "Mistral AI"
+		return "Mistral"
 	default:
 		return strings.Split(id, "/")[0]
 	}
@@ -281,13 +379,13 @@ func hasParam(list []string, target string) bool {
 	return false
 }
 
-// ParseModelSpecs resolves user-supplied model spec strings (e.g. "vertex:google/gemini-2.5-flash" or "openai/gpt-6.2-astra").
+// ParseModelSpecs resolves user-supplied model spec strings (e.g. "ollama:deepseek-v4-pro:0813-cloud", "vertex:google/gemini-3.1-pro-preview").
 func ParseModelSpecs(ctx context.Context, rawSpecs string) ([]ModelSpec, error) {
 	items := strings.Split(rawSpecs, ",")
 	var needCatalog bool
 	for _, it := range items {
 		it = strings.TrimSpace(it)
-		if it != "" && !strings.HasPrefix(it, "vertex:") {
+		if it != "" && !strings.HasPrefix(it, "vertex:") && !strings.HasPrefix(it, "ollama:") {
 			needCatalog = true
 		}
 	}
@@ -307,24 +405,58 @@ func ParseModelSpecs(ctx context.Context, rawSpecs string) ([]ModelSpec, error) 
 		}
 		provider := "openrouter"
 		modelID := it
-		if strings.HasPrefix(it, "vertex:") {
+		switch {
+		case strings.HasPrefix(it, "ollama:"):
+			provider = "ollama"
+			modelID = strings.TrimPrefix(it, "ollama:")
+		case strings.HasPrefix(it, "vertex:"):
 			provider = "vertex"
 			modelID = strings.TrimPrefix(it, "vertex:")
-		} else if strings.HasPrefix(it, "openrouter:") {
+		case strings.HasPrefix(it, "openrouter:"):
 			provider = "openrouter"
 			modelID = strings.TrimPrefix(it, "openrouter:")
 		}
+
+		if provider == "ollama" {
+			if !strings.HasSuffix(modelID, "-cloud") && !strings.HasSuffix(modelID, ":cloud") {
+				return nil, fmt.Errorf("refusing non-cloud Ollama model %q (must end with :cloud or -cloud)", modelID)
+			}
+			if preset, ok := ollamaByUpstream[modelID]; ok {
+				out = append(out, preset)
+				continue
+			}
+			cleanID := strings.TrimSuffix(strings.TrimSuffix(modelID, "-cloud"), ":cloud")
+			cleanID = paramTokenRe.ReplaceAllString(cleanID, "")
+			out = append(out, ModelSpec{
+				Provider:            "ollama",
+				UpstreamModelID:     modelID,
+				PublicModelID:       cleanID,
+				ExplicitSlug:        SafeModelSlug("ollama", cleanID),
+				DisplayName:         cleanID,
+				Creator:             "Cloud",
+				LicenseType:         "open-weight",
+				SupportsTemperature: true,
+			})
+			continue
+		}
+
 		if provider == "vertex" {
 			disp := KnownVertexDisplayNames[modelID]
 			if disp == "" {
 				disp = strings.TrimPrefix(modelID, "google/")
 			}
+			pubID := KnownVertexPublicIDs[modelID]
+			if pubID == "" {
+				pubID = modelID
+			}
 			pricing := KnownVertexPricingUSDPer1M[modelID]
 			out = append(out, ModelSpec{
 				Provider:            "vertex",
-				ModelID:             modelID,
+				UpstreamModelID:     modelID,
+				PublicModelID:       pubID,
+				ExplicitSlug:        SafeModelSlug("vertex", modelID),
 				DisplayName:         disp,
-				Creator:             "Google DeepMind",
+				Creator:             "Google",
 				LicenseType:         "proprietary",
 				PromptPricePer1M:    pricing[0],
 				CompletionPrice1M:   pricing[1],
@@ -332,6 +464,7 @@ func ParseModelSpecs(ctx context.Context, rawSpecs string) ([]ModelSpec, error) 
 			})
 			continue
 		}
+
 		if catalog != nil {
 			if cm, ok := catalog[modelID]; ok {
 				out = append(out, catalogToSpec(cm, inferCreator(modelID), inferLicense(modelID)))
@@ -340,7 +473,8 @@ func ParseModelSpecs(ctx context.Context, rawSpecs string) ([]ModelSpec, error) 
 		}
 		out = append(out, ModelSpec{
 			Provider:            "openrouter",
-			ModelID:             modelID,
+			UpstreamModelID:     modelID,
+			PublicModelID:       modelID,
 			DisplayName:         modelID,
 			Creator:             inferCreator(modelID),
 			LicenseType:         inferLicense(modelID),
@@ -350,8 +484,9 @@ func ParseModelSpecs(ctx context.Context, rawSpecs string) ([]ModelSpec, error) 
 	return out, nil
 }
 
-// Credentials holds resolved OpenRouter, Vertex AI, and Voxell Forge credentials.
+// Credentials holds resolved Ollama Cloud, OpenRouter, Vertex AI, and Voxell Forge credentials.
 type Credentials struct {
+	OllamaBaseURL string
 	OpenRouterKey string
 	ForgeAPIKey   string
 	VertexProject string
@@ -371,8 +506,15 @@ type serviceAccountKey struct {
 }
 
 // LoadCredentials parses env vars and standard local config files without shell-sourcing.
-func LoadCredentials(openRouterEnvFile, forgeEnvFile string) (*Credentials, error) {
+func LoadCredentials(openRouterEnvFile, forgeEnvFile, ollamaBaseURL string) (*Credentials, error) {
+	if strings.TrimSpace(ollamaBaseURL) == "" {
+		ollamaBaseURL = strings.TrimSpace(os.Getenv("OLLAMA_CLOUD_BASE_URL"))
+	}
+	if ollamaBaseURL == "" {
+		ollamaBaseURL = "http://127.0.0.1:11439/v1"
+	}
 	c := &Credentials{
+		OllamaBaseURL: strings.TrimRight(ollamaBaseURL, "/"),
 		OpenRouterKey: strings.TrimSpace(os.Getenv("OPENROUTER_API_KEY")),
 		ForgeAPIKey:   strings.TrimSpace(os.Getenv("FORGE_API_KEY")),
 		VertexLoc:     strings.TrimSpace(os.Getenv("VERTEX_LOCATION")),
@@ -533,13 +675,21 @@ type ChatTurnResponse struct {
 	LatencyMs        int64
 }
 
-// CompleteChat executes a single Chat Completions call against OpenRouter or Vertex AI with automatic retry on transient 429/5xx.
+// CompleteChat executes a single Chat Completions call against Ollama Cloud, Vertex AI, or OpenRouter with retry on 429/5xx.
 func CompleteChat(ctx context.Context, creds *Credentials, spec ModelSpec, messages []any, tools []map[string]any) (*ChatTurnResponse, error) {
 	var endpoint string
 	var bearer string
 	var err error
+	upstreamID := spec.EffectiveUpstreamID()
 
-	if spec.Provider == "vertex" {
+	switch spec.Provider {
+	case "ollama":
+		if !strings.HasSuffix(upstreamID, "-cloud") && !strings.HasSuffix(upstreamID, ":cloud") {
+			return nil, fmt.Errorf("safety guard: refusing non-cloud Ollama model %q", upstreamID)
+		}
+		endpoint = creds.OllamaBaseURL + "/chat/completions"
+		bearer = "ollama"
+	case "vertex":
 		bearer, err = creds.VertexAccessToken()
 		if err != nil {
 			return nil, err
@@ -550,16 +700,16 @@ func CompleteChat(ctx context.Context, creds *Credentials, spec ModelSpec, messa
 		}
 		endpoint = fmt.Sprintf("https://%s/v1/projects/%s/locations/%s/endpoints/openapi/chat/completions",
 			host, creds.VertexProject, creds.VertexLoc)
-	} else {
+	default:
 		if creds.OpenRouterKey == "" {
-			return nil, fmt.Errorf("OPENROUTER_API_KEY is not set (place it in ~/.config/openrouter.env or env)")
+			return nil, fmt.Errorf("OPENROUTER_API_KEY is not set")
 		}
 		bearer = creds.OpenRouterKey
 		endpoint = "https://openrouter.ai/api/v1/chat/completions"
 	}
 
 	reqMap := map[string]any{
-		"model":      spec.ModelID,
+		"model":      upstreamID,
 		"messages":   messages,
 		"max_tokens": 8192,
 	}
@@ -570,14 +720,14 @@ func CompleteChat(ctx context.Context, creds *Credentials, spec ModelSpec, messa
 		reqMap["tools"] = tools
 	}
 
-	httpClient := &http.Client{Timeout: 95 * time.Second}
+	httpClient := &http.Client{Timeout: 180 * time.Second}
 	var lastErr error
-	for attempt := 0; attempt < 3; attempt++ {
+	for attempt := 0; attempt < 7; attempt++ {
 		if attempt > 0 {
 			select {
 			case <-ctx.Done():
 				return nil, ctx.Err()
-			case <-time.After(time.Duration(attempt*1500) * time.Millisecond):
+			case <-time.After(time.Duration(attempt*2500) * time.Millisecond):
 			}
 		}
 		payload, _ := json.Marshal(reqMap)
@@ -602,23 +752,23 @@ func CompleteChat(ctx context.Context, creds *Credentials, spec ModelSpec, messa
 		respBytes, _ := io.ReadAll(resp.Body)
 		resp.Body.Close()
 
-		// Retry without temperature if a reasoning model rejects temperature with HTTP 400.
 		if resp.StatusCode == 400 && strings.Contains(strings.ToLower(string(respBytes)), "temperature") {
 			delete(reqMap, "temperature")
 			lastErr = fmt.Errorf("HTTP 400 temperature rejected, retrying")
 			continue
 		}
 		if resp.StatusCode == 429 || resp.StatusCode >= 500 {
-			lastErr = fmt.Errorf("HTTP %d: %.240s", resp.StatusCode, string(respBytes))
+			lastErr = fmt.Errorf("HTTP %d (%s): %.240s", resp.StatusCode, upstreamID, string(respBytes))
 			continue
 		}
 		if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-			return nil, fmt.Errorf("LLM HTTP %d (%s): %.300s", resp.StatusCode, spec.ModelID, string(respBytes))
+			return nil, fmt.Errorf("LLM HTTP %d (%s): %.300s", resp.StatusCode, upstreamID, string(respBytes))
 		}
 
 		var parsed struct {
 			Choices []struct {
-				Message json.RawMessage `json:"message"`
+				FinishReason string          `json:"finish_reason"`
+				Message      json.RawMessage `json:"message"`
 			} `json:"choices"`
 			Usage struct {
 				PromptTokens     int `json:"prompt_tokens"`
@@ -633,21 +783,28 @@ func CompleteChat(ctx context.Context, creds *Credentials, spec ModelSpec, messa
 			return nil, fmt.Errorf("unmarshal LLM response: %w", err)
 		}
 		if parsed.Error != nil && parsed.Error.Message != "" {
-			lastErr = fmt.Errorf("provider error: %s", parsed.Error.Message)
+			lastErr = fmt.Errorf("provider error (%s): %s", upstreamID, parsed.Error.Message)
 			continue
 		}
 		if len(parsed.Choices) == 0 {
-			lastErr = fmt.Errorf("empty choices array from %s: %.200s", spec.ModelID, string(respBytes))
+			lastErr = fmt.Errorf("empty choices array from %s: %.200s", upstreamID, string(respBytes))
 			continue
 		}
 
 		var msg struct {
 			Content   any            `json:"content"`
+			Reasoning string         `json:"reasoning"`
 			ToolCalls []ChatToolCall `json:"tool_calls"`
 		}
 		if len(parsed.Choices[0].Message) > 0 {
 			if err := json.Unmarshal(parsed.Choices[0].Message, &msg); err != nil {
 				return nil, fmt.Errorf("unmarshal choice message: %w", err)
+			}
+		}
+		// Ensure every tool call has a non-empty ID so Turn 2 role:"tool" correlation always works.
+		for idx := range msg.ToolCalls {
+			if strings.TrimSpace(msg.ToolCalls[idx].ID) == "" {
+				msg.ToolCalls[idx].ID = fmt.Sprintf("call_%d", idx+1)
 			}
 		}
 		contentStr := extractContentString(msg.Content)
