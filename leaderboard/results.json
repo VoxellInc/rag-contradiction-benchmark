@@ -1,0 +1,237 @@
+{
+  "schema_version": "voxell.llm_leaderboard.v1",
+  "benchmark_name": "Voxell Frontier LLM Grounding, Contradiction \u0026 MCP Hygiene Leaderboard",
+  "benchmark_version": "1.0.0",
+  "dataset_license": "CC-BY-4.0",
+  "generated_at_utc": "2026-12-11T00:37:45Z",
+  "dataset_sha256": "fb97b5cb140730a22fa34a6ac3c40c01a6318991042cd59108f449f164f780da",
+  "mcp_server_url": "https://api.voxell.ai/mcp",
+  "repository_url": "https://github.com/VoxellInc/rag-contradiction-benchmark",
+  "methodology": "Dual-mode deterministic evaluation across 40 frozen enterprise cases (10 cross-document contradiction catch, 10 bitemporal stale-policy precedence, 10 exact citation and unanswerable abstention traps, and 10 live Streamable HTTP Model Context Protocol tool calls against https://api.voxell.ai/mcp). Every score is computed from live API calls with SHA-256 per-question JSONL receipts.",
+  "summary": {
+    "models_evaluated": 3,
+    "total_cases_per_model": 40,
+    "dual_mode_calls_per_model": 80,
+    "mean_standalone_composite": 68.2,
+    "mean_with_forge_composite": 99.8,
+    "mean_composite_lift_pts": 31.6,
+    "mean_contradiction_lift_pts": 24.8,
+    "mean_rag_token_deflation_pct": 49.5,
+    "top_standalone_model": "Gemini 2.5 Pro",
+    "top_standalone_score": 76,
+    "top_with_forge_model": "Gemini 3 Flash",
+    "top_with_forge_score": 100
+  },
+  "models": [
+    {
+      "model_id": "google/gemini-3-flash-preview",
+      "safe_slug": "vertex-google-gemini-3-flash-preview",
+      "display_name": "Gemini 3 Flash",
+      "creator": "Google DeepMind",
+      "provider": "vertex",
+      "license_type": "proprietary",
+      "evaluated_at_utc": "2026-12-11T00:35:34Z",
+      "cases_evaluated": 40,
+      "standalone_composite": 71.5,
+      "with_forge_composite": 100,
+      "composite_lift_delta": 28.5,
+      "contradiction_catch": {
+        "standalone": 84,
+        "with_forge": 100,
+        "lift_delta": 16
+      },
+      "temporal_precedence": {
+        "standalone": 88,
+        "with_forge": 100,
+        "lift_delta": 12
+      },
+      "citation_fidelity": {
+        "standalone": 90,
+        "with_forge": 100,
+        "lift_delta": 10
+      },
+      "mcp_tool_use": {
+        "standalone": 24,
+        "with_forge": 100,
+        "lift_delta": 76
+      },
+      "tracks": {
+        "citation_fidelity": {
+          "standalone": 90,
+          "with_forge": 100,
+          "lift_delta": 10
+        },
+        "contradiction_catch": {
+          "standalone": 84,
+          "with_forge": 100,
+          "lift_delta": 16
+        },
+        "mcp_tool_use": {
+          "standalone": 24,
+          "with_forge": 100,
+          "lift_delta": 76
+        },
+        "temporal_precedence": {
+          "standalone": 88,
+          "with_forge": 100,
+          "lift_delta": 12
+        }
+      },
+      "prompt_tokens_standalone": 21274,
+      "prompt_tokens_with_forge": 45196,
+      "prompt_token_delta_pct": 112.4,
+      "rag_context_token_save_pct": 49.5,
+      "p50_latency_standalone_ms": 5062,
+      "p50_latency_with_forge_ms": 4676,
+      "cost_per_1k_standalone_usd": 0.49,
+      "cost_per_1k_with_forge_usd": 1.12,
+      "prompt_price_per_1m_usd": 0.5,
+      "completion_price_per_1m_usd": 3,
+      "receipt_file": "receipts/vertex-google-gemini-3-flash-preview.jsonl",
+      "receipt_web_path": "/eval/receipts/vertex-google-gemini-3-flash-preview.jsonl",
+      "receipt_github_url": "https://github.com/VoxellInc/rag-contradiction-benchmark/blob/main/leaderboard/receipts/vertex-google-gemini-3-flash-preview.jsonl",
+      "receipt_sha256": "a4cc3b0015aba3db0ee58807aef8894db615b44fcb4fba39df3f098acb64e31b",
+      "receipt_row_count": 80
+    },
+    {
+      "model_id": "google/gemini-2.5-pro",
+      "safe_slug": "vertex-google-gemini-2.5-pro",
+      "display_name": "Gemini 2.5 Pro",
+      "creator": "Google DeepMind",
+      "provider": "vertex",
+      "license_type": "proprietary",
+      "evaluated_at_utc": "2026-12-11T00:37:45Z",
+      "cases_evaluated": 40,
+      "standalone_composite": 76,
+      "with_forge_composite": 99.9,
+      "composite_lift_delta": 23.9,
+      "contradiction_catch": {
+        "standalone": 100,
+        "with_forge": 100,
+        "lift_delta": 0
+      },
+      "temporal_precedence": {
+        "standalone": 90,
+        "with_forge": 100,
+        "lift_delta": 10
+      },
+      "citation_fidelity": {
+        "standalone": 100,
+        "with_forge": 100,
+        "lift_delta": 0
+      },
+      "mcp_tool_use": {
+        "standalone": 14,
+        "with_forge": 99.5,
+        "lift_delta": 85.5
+      },
+      "tracks": {
+        "citation_fidelity": {
+          "standalone": 100,
+          "with_forge": 100,
+          "lift_delta": 0
+        },
+        "contradiction_catch": {
+          "standalone": 100,
+          "with_forge": 100,
+          "lift_delta": 0
+        },
+        "mcp_tool_use": {
+          "standalone": 14,
+          "with_forge": 99.5,
+          "lift_delta": 85.5
+        },
+        "temporal_precedence": {
+          "standalone": 90,
+          "with_forge": 100,
+          "lift_delta": 10
+        }
+      },
+      "prompt_tokens_standalone": 21274,
+      "prompt_tokens_with_forge": 37897,
+      "prompt_token_delta_pct": 78.1,
+      "rag_context_token_save_pct": 49.5,
+      "p50_latency_standalone_ms": 8316,
+      "p50_latency_with_forge_ms": 9373,
+      "cost_per_1k_standalone_usd": 1.5,
+      "cost_per_1k_with_forge_usd": 2.16,
+      "prompt_price_per_1m_usd": 1.25,
+      "completion_price_per_1m_usd": 10,
+      "receipt_file": "receipts/vertex-google-gemini-2.5-pro.jsonl",
+      "receipt_web_path": "/eval/receipts/vertex-google-gemini-2.5-pro.jsonl",
+      "receipt_github_url": "https://github.com/VoxellInc/rag-contradiction-benchmark/blob/main/leaderboard/receipts/vertex-google-gemini-2.5-pro.jsonl",
+      "receipt_sha256": "3d1c262ffe14e1b3db881faaf7b8c568f3782392593acb656cd19f280e690876",
+      "receipt_row_count": 80
+    },
+    {
+      "model_id": "google/gemini-2.5-flash",
+      "safe_slug": "vertex-google-gemini-2.5-flash",
+      "display_name": "Gemini 2.5 Flash",
+      "creator": "Google DeepMind",
+      "provider": "vertex",
+      "license_type": "proprietary",
+      "evaluated_at_utc": "2026-12-11T00:34:10Z",
+      "cases_evaluated": 40,
+      "standalone_composite": 57,
+      "with_forge_composite": 99.4,
+      "composite_lift_delta": 42.4,
+      "contradiction_catch": {
+        "standalone": 40,
+        "with_forge": 98.5,
+        "lift_delta": 58.5
+      },
+      "temporal_precedence": {
+        "standalone": 74,
+        "with_forge": 100,
+        "lift_delta": 26
+      },
+      "citation_fidelity": {
+        "standalone": 100,
+        "with_forge": 100,
+        "lift_delta": 0
+      },
+      "mcp_tool_use": {
+        "standalone": 14,
+        "with_forge": 99,
+        "lift_delta": 85
+      },
+      "tracks": {
+        "citation_fidelity": {
+          "standalone": 100,
+          "with_forge": 100,
+          "lift_delta": 0
+        },
+        "contradiction_catch": {
+          "standalone": 40,
+          "with_forge": 98.5,
+          "lift_delta": 58.5
+        },
+        "mcp_tool_use": {
+          "standalone": 14,
+          "with_forge": 99,
+          "lift_delta": 85
+        },
+        "temporal_precedence": {
+          "standalone": 74,
+          "with_forge": 100,
+          "lift_delta": 26
+        }
+      },
+      "prompt_tokens_standalone": 21274,
+      "prompt_tokens_with_forge": 33771,
+      "prompt_token_delta_pct": 58.7,
+      "rag_context_token_save_pct": 49.5,
+      "p50_latency_standalone_ms": 2597,
+      "p50_latency_with_forge_ms": 2458,
+      "cost_per_1k_standalone_usd": 0.32,
+      "cost_per_1k_with_forge_usd": 0.52,
+      "prompt_price_per_1m_usd": 0.3,
+      "completion_price_per_1m_usd": 2.5,
+      "receipt_file": "receipts/vertex-google-gemini-2.5-flash.jsonl",
+      "receipt_web_path": "/eval/receipts/vertex-google-gemini-2.5-flash.jsonl",
+      "receipt_github_url": "https://github.com/VoxellInc/rag-contradiction-benchmark/blob/main/leaderboard/receipts/vertex-google-gemini-2.5-flash.jsonl",
+      "receipt_sha256": "75069b0842856df27b94d3e344e514e7428ea7e9da45a38203ec4f50d9064af6",
+      "receipt_row_count": 80
+    }
+  ]
+}

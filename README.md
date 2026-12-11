@@ -53,6 +53,23 @@ No API key, account, or third-party Python dependencies required:
 ./scripts/run_xray_eval.sh --pairs 3
 ```
 
+## Frontier LLM Dual-Mode Leaderboard Harness (`cmd/voxell-llm-eval`)
+
+`leaderboard/cases.jsonl` (`40` frozen cases, `10` per track) and the pure Go harness `cmd/voxell-llm-eval` benchmark frontier models side by side in **Standalone Naive RAG** vs **+ Voxell Forge** across Cross-Document Contradiction Catch, Stale-Policy Temporal Precedence, Exact Citation & Abstention Traps, and live Streamable HTTP MCP tool calls (`POST https://api.voxell.ai/mcp`):
+
+```bash
+# Verify dataset schema, zero-dash hygiene, and deterministic unit tests
+go test ./...
+go build -o bin/voxell-llm-eval ./cmd/voxell-llm-eval
+./bin/voxell-llm-eval -verify-cases
+
+# Discover live frontier model slugs & pricing on OpenRouter
+./bin/voxell-llm-eval -discover-models
+
+# Run full OpenRouter frontier roster (reads OPENROUTER_API_KEY from ~/.config/openrouter.env)
+./bin/voxell-llm-eval -roster frontier -workers 6
+```
+
 ## Keyless MCP & Autonomous Agent Storefronts (`ZeroClick`)
 
 Evaluate any collision pair interactively from **OpenAI Codex CLI**, **Claude Code**, **Cursor**, or **Google Antigravity** over Voxell Forge's zero-install Remote Streamable HTTP MCP (`https://api.voxell.ai/mcp/try`) or [`VoxellInc/forge-mcp`](https://github.com/VoxellInc/forge-mcp):
