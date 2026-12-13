@@ -7,8 +7,10 @@
 Open `CC-BY-4.0` benchmark dataset, empirical research paper ([`PAPER.md`](PAPER.md)), and zero-authentication evaluation harness measuring **cross-document factual contradictions, temporal policy drift, corpus subspace conditioning (`C_corpus`), and Voronoi bridge retrieval** across enterprise policies, API specifications, financial filings, SRE runbooks, and `108` live developer documentation corpora.
 
 - **Empirical Study (`v1.1.0`):** [`PAPER.md`](PAPER.md) - *Corpus Subspace Conditioning (`C_corpus`), Pre-Synthesis Contradiction Detection, and Voronoi Bridge Retrieval Across 108 Developer Documentation Corpora (2026 Empirical Study)*
+- **Live Frontier LLM Contradiction & MCP Leaderboard (`13` Models from `8` Labs, `96.4` vs `69.6` Naive RAG, `48.0%` Token Reduction, `1,040` SHA-256 Receipts):** [https://voxell.ai/leaderboard/](https://voxell.ai/leaderboard/)
+- **Companion 13-Model CVE, CISA KEV & OpenVEX Safety Leaderboard (`0.0%` Catastrophic False-Clears with VCIY MCP, `+52.5` to `+95.0` pt Lift):** [https://vciy.com/leaderboard](https://vciy.com/leaderboard) ([`VoxellInc/cve-conflict-benchmark`](https://github.com/VoxellInc/cve-conflict-benchmark))
+- **Client-Side Receipt Verifier & Agent Readiness Tools:** [https://vciy.com/verify](https://vciy.com/verify) (WebCrypto OpenVEX, CycloneDX & SHA-256 Verifier) | [https://voxell.ai/tools/agent-readiness-checker/](https://voxell.ai/tools/agent-readiness-checker/) | [https://voxell.ai/trust/](https://voxell.ai/trust/)
 - **Interactive Benchmark Writeup:** [https://voxell.ai/compare/rag-contradiction-detection-benchmark/](https://voxell.ai/compare/rag-contradiction-detection-benchmark/)
-- **Live Frontier LLM Contradiction & MCP Leaderboard (`13` Models, `1,040` SHA-256 Receipts):** [https://voxell.ai/leaderboard/](https://voxell.ai/leaderboard/)
 - **Live 108-Domain AI Documentation Truth Leaderboard:** [https://voxell.ai/audit/](https://voxell.ai/audit/)
 
 ## Why Standard Vector RAG Fails on Living Corpora
@@ -56,7 +58,7 @@ No API key, account, or third-party Python dependencies required:
 
 ## Frontier LLM Dual-Mode Leaderboard Harness (`cmd/voxell-llm-eval`)
 
-`leaderboard/cases.jsonl` (`40` frozen cases, `10` per track) and the pure Go harness `cmd/voxell-llm-eval` benchmark `13` frontier models across `8` AI labs (`1,040` SHA-256 JSONL receipts in `leaderboard/receipts/*.jsonl` and `leaderboard/results.json`) side by side in **Standalone Naive RAG** (`69.6/100` mean) vs **+ Voxell Forge** (`96.4/100` mean, `+26.8` pts mean lift) across Cross-Document Contradiction Catch, Stale-Policy Temporal Precedence, Exact Citation & Abstention Traps, and live Streamable HTTP MCP tool calls (`POST https://api.voxell.ai/mcp`):
+`leaderboard/cases.jsonl` (`40` frozen cases, `10` per track) and the pure Go harness `cmd/voxell-llm-eval` benchmark `13` frontier models across `8` AI labs (`1,040` SHA-256 JSONL receipts in `leaderboard/receipts/*.jsonl` and `leaderboard/results.json`, published interactively at [https://voxell.ai/leaderboard/](https://voxell.ai/leaderboard/)) side by side in **Standalone Naive RAG** (`69.6/100` mean) vs **+ Voxell Forge** (`96.4/100` mean, `+26.8` pts mean lift, `48.0%` context token reduction) across Cross-Document Contradiction Catch, Stale-Policy Temporal Precedence, Exact Citation & Abstention Traps, and live Streamable HTTP MCP tool calls (`POST https://api.voxell.ai/mcp`):
 
 ```bash
 # Verify dataset schema, zero-dash hygiene, and deterministic unit tests
@@ -84,13 +86,15 @@ Autonomous evaluation agents can self-provision persistent corpora (`Free` `$0` 
 
 ## Developer Hubs, Companion CVE Conflict Benchmark & References
 
+- **13-Model Frontier Contradiction & MCP Leaderboard:** [https://voxell.ai/leaderboard/](https://voxell.ai/leaderboard/) | [Agent Readiness Checker](https://voxell.ai/tools/agent-readiness-checker/) | [Voxell Trust & Reliability](https://voxell.ai/trust/)
+- **Sovrell Page-Pinned Field & Federal Workstation (`<90ms` OEM Manual & FAR/DFARS Answers):** [https://sovrell.com/](https://sovrell.com/)
 - **AI Documentation Truth Audit (`108` Developer Docs Ranked):** [https://voxell.ai/audit/](https://voxell.ai/audit/)
 - **Voxell Atlas Public Knowledge Spaces & Forge Recipes:** [https://voxell.ai/atlas/](https://voxell.ai/atlas/) | [https://voxell.ai/forge/recipes/](https://voxell.ai/forge/recipes/)
 - **Vector Optimization Guides & Error Reference:** [https://voxell.ai/optimize/](https://voxell.ai/optimize/) | [https://voxell.ai/errors/](https://voxell.ai/errors/)
 - **Architecture Comparisons & Calculators:** [https://voxell.ai/compare/](https://voxell.ai/compare/) | [https://voxell.ai/tools/vector-calculator/](https://voxell.ai/tools/vector-calculator/)
-- **Open Benchmarks Hub (`github.io`):** [https://voxellinc.github.io/benchmarks/](https://voxellinc.github.io/benchmarks/) ([Overview](https://voxellinc.github.io))
+- **Open Benchmarks Hub (`github.io`):** [https://voxellinc.github.io/benchmarks/](https://voxellinc.github.io/benchmarks/) ([Overview](https://voxellinc.github.io/), [Founder Profile](https://jcorners68.github.io/))
 - **Ingot-8B-R3 Architecture Notes & Public Retrieval Receipts:** [https://voxell.ai/engineering/ingot_poured/](https://voxell.ai/engineering/ingot_poured/) | [https://voxell.ai/retrieval/](https://voxell.ai/retrieval/) | [arXiv Papers Benchmark](https://voxell.ai/retrieval/arxiv-papers/)
-- **Companion Multi-Authority CVE Conflict Benchmark (`404,496` CVEs):** [`VoxellInc/cve-conflict-benchmark`](https://github.com/VoxellInc/cve-conflict-benchmark), [Live CISA KEV](https://vciy.com/kev), [CycloneDX / OpenVEX Audit Gate](https://vciy.com/vex), [Vesper Sovereign AI](https://vciy.com/vesper), and [Vulnerability Decision Records](https://vciy.com/vdr)
+- **Companion Multi-Authority CVE Conflict & 13-Model Safety Benchmark (`404,496` CVEs):** [`VoxellInc/cve-conflict-benchmark`](https://github.com/VoxellInc/cve-conflict-benchmark), [13-Model CVE & OpenVEX Safety Leaderboard](https://vciy.com/leaderboard), [Client-Side OpenVEX & SHA-256 Verifier](https://vciy.com/verify), [Multi-Authority Scoreboard](https://vciy.com/scoreboard), [Live CISA KEV](https://vciy.com/kev), [CycloneDX / OpenVEX Audit Gate](https://vciy.com/vex), [vciy Trust](https://vciy.com/trust), [Vesper Sovereign AI](https://vciy.com/vesper), and [Vulnerability Decision Records](https://vciy.com/vdr)
 
 ## Citation & License
 
