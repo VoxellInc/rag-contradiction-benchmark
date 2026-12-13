@@ -3,6 +3,8 @@
 [![AI Docs Truth](https://api.voxell.ai/badge/voxell.ai.svg)](https://voxell.ai/audit/voxell-ai/)
 [![Data License: CC-BY-4.0](https://img.shields.io/badge/data-CC--BY--4.0-0d6b4a)](https://creativecommons.org/licenses/by/4.0/)
 [![MCP Registry](https://img.shields.io/badge/MCP_Registry-ai.voxell%2Fforge-0d6b4a)](https://github.com/VoxellInc/forge-mcp)
+[![OpenVEX Verified](https://app.vciy.com/badge/openvex.svg)](https://vciy.com/verify)
+[![Live CISA KEV](https://app.vciy.com/badge/kev.svg)](https://vciy.com/kev)
 
 Open `CC-BY-4.0` benchmark dataset, empirical research paper ([`PAPER.md`](PAPER.md)), and zero-authentication evaluation harness measuring **cross-document factual contradictions, temporal policy drift, corpus subspace conditioning (`C_corpus`), and Voronoi bridge retrieval** across enterprise policies, API specifications, financial filings, SRE runbooks, and `108` live developer documentation corpora.
 
