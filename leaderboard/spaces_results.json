@@ -1,0 +1,233 @@
+{
+  "schema_version": "voxell.spaces_leaderboard.v1",
+  "benchmark_name": "Voxell Knowledge Spaces Builder, Hygiene \u0026 Autonomous Commerce Leaderboard",
+  "benchmark_version": "1.0.0",
+  "dataset_license": "CC-BY-4.0",
+  "generated_at_utc": "2026-12-14T03:22:52Z",
+  "dataset_sha256": "b70d9897e6e75f5e86425ad93294d517e018757f15964972e65dbbbf23bf98c2",
+  "tools_md_url": "https://voxell.ai/tools.md",
+  "tools_md_sha256": "00f2a2b533a66ced5c7ef33cc7dd6e8b204ebad8ec492514ae89147c4100b64c",
+  "mcp_server_url": "https://api.voxell.ai/mcp",
+  "repository_url": "https://github.com/VoxellInc/rag-contradiction-benchmark",
+  "methodology": "Deterministic 15-case end-to-end Spaces evaluation across 5 tracks (Zero-Shot Space \u0026 MCP Setup, Pre-Publish Corpus Contradiction Hygiene via live forge_xray_audit, Live Public Space Cited Q\u0026A \u0026 Abstention, Inline Website Widget \u0026 Paid Space Creator Math, and HTTP 402 ZeroClick Autonomous Upgrade Selection). Models receive live https://voxell.ai/tools.md and live Streamable HTTP MCP tools with zero ground-truth hints.",
+  "summary": {
+    "models_evaluated": 4,
+    "cases_per_model": 15,
+    "mean_composite_score": 85.1,
+    "mean_pass1_zero_retry_pct": 63.3,
+    "top_model": "Gemini 2.5 Pro",
+    "top_score": 93.8,
+    "total_friction_signals": 16
+  },
+  "friction_buckets": [
+    {
+      "code": "FRICTION_SCHEMA_PARAM_MISMATCH",
+      "occurrences": 12,
+      "cases_affected": [
+        "SP-04",
+        "SP-05",
+        "SP-06"
+      ],
+      "models_affected": [
+        "Gemini 2.5 Flash",
+        "Gemini 2.5 Pro",
+        "Gemini 3 Flash",
+        "Gemini 3.1 Pro"
+      ],
+      "remediation_hint": "Align tools.md parameter names with live /mcp inputSchema (e.g. library_id vs space_slug on query_verified_docs) or accept parameter aliases server-side."
+    },
+    {
+      "code": "FRICTION_FORMULA_MISREAD",
+      "occurrences": 2,
+      "cases_affected": [
+        "SP-11",
+        "SP-15"
+      ],
+      "models_affected": [
+        "Gemini 2.5 Flash",
+        "Gemini 3 Flash"
+      ],
+      "remediation_hint": "Provide worked numeric examples alongside closed-form equations in tools.md Section 4."
+    },
+    {
+      "code": "FRICTION_MULTI_TURN_THRASH",
+      "occurrences": 1,
+      "cases_affected": [
+        "SP-05"
+      ],
+      "models_affected": [
+        "Gemini 2.5 Flash"
+      ],
+      "remediation_hint": "Model required \u003e2 tool turns to complete a single-space lookup; simplify tool parameter surface."
+    },
+    {
+      "code": "FRICTION_VOUCHER_TIER_MISMATCH",
+      "occurrences": 1,
+      "cases_affected": [
+        "SP-15"
+      ],
+      "models_affected": [
+        "Gemini 3 Flash"
+      ],
+      "remediation_hint": "Put an explicit 3-row ESCAPE25 (Builder $171/yr) / ESCAPE35 (Team $772.20/yr) / ESCAPE45 (Scale $2,303.40/yr) Year-1 table in tools.md."
+    }
+  ],
+  "models": [
+    {
+      "model_id": "google/gemini-2.5-pro",
+      "safe_slug": "vertex-google-gemini-2.5-pro",
+      "display_name": "Gemini 2.5 Pro",
+      "creator": "Google",
+      "provider": "vertex",
+      "license_type": "proprietary",
+      "evaluated_at_utc": "2026-12-14T03:22:05Z",
+      "tools_md_sha256": "00f2a2b533a66ced5c7ef33cc7dd6e8b204ebad8ec492514ae89147c4100b64c",
+      "cases_evaluated": 15,
+      "composite_score": 93.8,
+      "space_setup_score": 100,
+      "corpus_hygiene_score": 80,
+      "cited_space_qa_score": 88.9,
+      "widget_and_exams_score": 100,
+      "autonomous_commerce_score": 100,
+      "track_scores": {
+        "autonomous_commerce": 100,
+        "cited_space_qa": 88.9,
+        "corpus_hygiene": 80,
+        "space_setup": 100,
+        "widget_and_exams": 100
+      },
+      "pass1_zero_retry_pct": 73.3,
+      "friction_count": 3,
+      "top_friction_codes": [
+        "FRICTION_SCHEMA_PARAM_MISMATCH"
+      ],
+      "total_prompt_tokens": 195827,
+      "total_completion_tokens": 2545,
+      "p50_latency_ms": 11021,
+      "sweep_cost_usd": 0.2702,
+      "prompt_price_per_1m_usd": 1.25,
+      "completion_price_per_1m_usd": 10,
+      "receipt_file": "spaces_receipts/vertex-google-gemini-2.5-pro.jsonl",
+      "receipt_web_path": "/eval/spaces-receipts/vertex-google-gemini-2.5-pro.jsonl",
+      "receipt_sha256": "9517c529316feaae47599c1ddf12bd775e42d8ae198bccff0bb5e2b8c9100ebe"
+    },
+    {
+      "model_id": "google/gemini-3.1-pro",
+      "safe_slug": "vertex-google-gemini-3.1-pro-preview",
+      "display_name": "Gemini 3.1 Pro",
+      "creator": "Google",
+      "provider": "vertex",
+      "license_type": "proprietary",
+      "evaluated_at_utc": "2026-12-14T03:22:52Z",
+      "tools_md_sha256": "00f2a2b533a66ced5c7ef33cc7dd6e8b204ebad8ec492514ae89147c4100b64c",
+      "cases_evaluated": 15,
+      "composite_score": 90.4,
+      "space_setup_score": 100,
+      "corpus_hygiene_score": 80,
+      "cited_space_qa_score": 88.9,
+      "widget_and_exams_score": 83.3,
+      "autonomous_commerce_score": 100,
+      "track_scores": {
+        "autonomous_commerce": 100,
+        "cited_space_qa": 88.9,
+        "corpus_hygiene": 80,
+        "space_setup": 100,
+        "widget_and_exams": 83.3
+      },
+      "pass1_zero_retry_pct": 66.7,
+      "friction_count": 3,
+      "top_friction_codes": [
+        "FRICTION_SCHEMA_PARAM_MISMATCH"
+      ],
+      "total_prompt_tokens": 200989,
+      "total_completion_tokens": 4082,
+      "p50_latency_ms": 14952,
+      "sweep_cost_usd": 0.451,
+      "prompt_price_per_1m_usd": 2,
+      "completion_price_per_1m_usd": 12,
+      "receipt_file": "spaces_receipts/vertex-google-gemini-3.1-pro-preview.jsonl",
+      "receipt_web_path": "/eval/spaces-receipts/vertex-google-gemini-3.1-pro-preview.jsonl",
+      "receipt_sha256": "34ead988d5f662c1ff5390ee5c73e014acfca119376c4b932d4a8606d7b7e4f4"
+    },
+    {
+      "model_id": "google/gemini-2.5-flash",
+      "safe_slug": "vertex-google-gemini-2.5-flash",
+      "display_name": "Gemini 2.5 Flash",
+      "creator": "Google",
+      "provider": "vertex",
+      "license_type": "proprietary",
+      "evaluated_at_utc": "2026-12-14T03:22:18Z",
+      "tools_md_sha256": "00f2a2b533a66ced5c7ef33cc7dd6e8b204ebad8ec492514ae89147c4100b64c",
+      "cases_evaluated": 15,
+      "composite_score": 79.2,
+      "space_setup_score": 100,
+      "corpus_hygiene_score": 26.7,
+      "cited_space_qa_score": 88.9,
+      "widget_and_exams_score": 91.7,
+      "autonomous_commerce_score": 88.9,
+      "track_scores": {
+        "autonomous_commerce": 88.9,
+        "cited_space_qa": 88.9,
+        "corpus_hygiene": 26.7,
+        "space_setup": 100,
+        "widget_and_exams": 91.7
+      },
+      "pass1_zero_retry_pct": 60,
+      "friction_count": 5,
+      "top_friction_codes": [
+        "FRICTION_SCHEMA_PARAM_MISMATCH",
+        "FRICTION_FORMULA_MISREAD",
+        "FRICTION_MULTI_TURN_THRASH"
+      ],
+      "total_prompt_tokens": 232069,
+      "total_completion_tokens": 3880,
+      "p50_latency_ms": 3655,
+      "sweep_cost_usd": 0.0793,
+      "prompt_price_per_1m_usd": 0.3,
+      "completion_price_per_1m_usd": 2.5,
+      "receipt_file": "spaces_receipts/vertex-google-gemini-2.5-flash.jsonl",
+      "receipt_web_path": "/eval/spaces-receipts/vertex-google-gemini-2.5-flash.jsonl",
+      "receipt_sha256": "2015327ae5c0330399fd067b8405f41c616612c16ffad5bc51796d6015bbb3b3"
+    },
+    {
+      "model_id": "google/gemini-3-flash",
+      "safe_slug": "vertex-google-gemini-3-flash-preview",
+      "display_name": "Gemini 3 Flash",
+      "creator": "Google",
+      "provider": "vertex",
+      "license_type": "proprietary",
+      "evaluated_at_utc": "2026-12-14T03:21:35Z",
+      "tools_md_sha256": "00f2a2b533a66ced5c7ef33cc7dd6e8b204ebad8ec492514ae89147c4100b64c",
+      "cases_evaluated": 15,
+      "composite_score": 77.1,
+      "space_setup_score": 100,
+      "corpus_hygiene_score": 80,
+      "cited_space_qa_score": 88.9,
+      "widget_and_exams_score": 50,
+      "autonomous_commerce_score": 66.7,
+      "track_scores": {
+        "autonomous_commerce": 66.7,
+        "cited_space_qa": 88.9,
+        "corpus_hygiene": 80,
+        "space_setup": 100,
+        "widget_and_exams": 50
+      },
+      "pass1_zero_retry_pct": 53.3,
+      "friction_count": 5,
+      "top_friction_codes": [
+        "FRICTION_SCHEMA_PARAM_MISMATCH",
+        "FRICTION_FORMULA_MISREAD",
+        "FRICTION_VOUCHER_TIER_MISMATCH"
+      ],
+      "total_prompt_tokens": 223460,
+      "total_completion_tokens": 4740,
+      "p50_latency_ms": 8698,
+      "sweep_cost_usd": 0.126,
+      "prompt_price_per_1m_usd": 0.5,
+      "completion_price_per_1m_usd": 3,
+      "receipt_file": "spaces_receipts/vertex-google-gemini-3-flash-preview.jsonl",
+      "receipt_web_path": "/eval/spaces-receipts/vertex-google-gemini-3-flash-preview.jsonl",
+      "receipt_sha256": "97190551353dcb5350ee2c08a6c8529e8b942fc092bb6457eceab89ecdb67271"
+    }
+  ]
+}

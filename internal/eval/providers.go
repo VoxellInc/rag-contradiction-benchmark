@@ -524,8 +524,15 @@ func LoadCredentials(openRouterEnvFile, forgeEnvFile, ollamaBaseURL string) (*Cr
 	}
 
 	if openRouterEnvFile == "" {
-		if home, err := os.UserHomeDir(); err == nil {
-			openRouterEnvFile = filepath.Join(home, ".config", "openrouter.env")
+		if _, statErr := os.Stat(".env"); statErr == nil {
+			openRouterEnvFile = ".env"
+		} else if home, err := os.UserHomeDir(); err == nil {
+			cand := filepath.Join(home, ".config", "voxell", "openrouter.env")
+			if _, statErr := os.Stat(cand); statErr == nil {
+				openRouterEnvFile = cand
+			} else {
+				openRouterEnvFile = filepath.Join(home, ".config", "openrouter.env")
+			}
 		}
 	}
 	if c.OpenRouterKey == "" && openRouterEnvFile != "" {
@@ -541,6 +548,12 @@ func LoadCredentials(openRouterEnvFile, forgeEnvFile, ollamaBaseURL string) (*Cr
 		if kv, err := parseDotEnvFile(forgeEnvFile); err == nil {
 			if c.ForgeAPIKey == "" && kv["FORGE_API_KEY"] != "" {
 				c.ForgeAPIKey = kv["FORGE_API_KEY"]
+			}
+			if c.ForgeAPIKey == "" && kv["SMOKE_API_KEY_SINGULARITY"] != "" {
+				c.ForgeAPIKey = kv["SMOKE_API_KEY_SINGULARITY"]
+			}
+			if c.ForgeAPIKey == "" && kv["SMOKE_API_KEY_PRECISION"] != "" {
+				c.ForgeAPIKey = kv["SMOKE_API_KEY_PRECISION"]
 			}
 			if saRaw == "" && kv["GOOGLE_SERVICE_ACCOUNT_JSON"] != "" {
 				saRaw = kv["GOOGLE_SERVICE_ACCOUNT_JSON"]
@@ -808,6 +821,9 @@ func CompleteChat(ctx context.Context, creds *Credentials, spec ModelSpec, messa
 			}
 		}
 		contentStr := extractContentString(msg.Content)
+		if strings.TrimSpace(contentStr) == "" && len(msg.ToolCalls) == 0 && strings.TrimSpace(msg.Reasoning) != "" {
+			contentStr = strings.TrimSpace(msg.Reasoning)
+		}
 		tot := parsed.Usage.TotalTokens
 		if tot == 0 {
 			tot = parsed.Usage.PromptTokens + parsed.Usage.CompletionTokens

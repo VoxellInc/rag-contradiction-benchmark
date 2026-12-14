@@ -1,0 +1,53 @@
+[
+  {
+    "code": "FRICTION_SCHEMA_PARAM_MISMATCH",
+    "occurrences": 12,
+    "cases_affected": [
+      "SP-04",
+      "SP-05",
+      "SP-06"
+    ],
+    "models_affected": [
+      "Gemini 2.5 Flash",
+      "Gemini 2.5 Pro",
+      "Gemini 3 Flash",
+      "Gemini 3.1 Pro"
+    ],
+    "remediation_hint": "Align tools.md parameter names with live /mcp inputSchema (e.g. library_id vs space_slug on query_verified_docs) or accept parameter aliases server-side."
+  },
+  {
+    "code": "FRICTION_FORMULA_MISREAD",
+    "occurrences": 2,
+    "cases_affected": [
+      "SP-11",
+      "SP-15"
+    ],
+    "models_affected": [
+      "Gemini 2.5 Flash",
+      "Gemini 3 Flash"
+    ],
+    "remediation_hint": "Provide worked numeric examples alongside closed-form equations in tools.md Section 4."
+  },
+  {
+    "code": "FRICTION_MULTI_TURN_THRASH",
+    "occurrences": 1,
+    "cases_affected": [
+      "SP-05"
+    ],
+    "models_affected": [
+      "Gemini 2.5 Flash"
+    ],
+    "remediation_hint": "Model required \u003e2 tool turns to complete a single-space lookup; simplify tool parameter surface."
+  },
+  {
+    "code": "FRICTION_VOUCHER_TIER_MISMATCH",
+    "occurrences": 1,
+    "cases_affected": [
+      "SP-15"
+    ],
+    "models_affected": [
+      "Gemini 3 Flash"
+    ],
+    "remediation_hint": "Put an explicit 3-row ESCAPE25 (Builder $171/yr) / ESCAPE35 (Team $772.20/yr) / ESCAPE45 (Scale $2,303.40/yr) Year-1 table in tools.md."
+  }
+]
