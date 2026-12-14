@@ -24,7 +24,8 @@ func main() {
 		toolsMDFile   = flag.String("tools-md-file", "", "Optional local tools.md file override before deploy")
 		outDir        = flag.String("out", "leaderboard", "Output directory for spaces_results.json and spaces_receipts/")
 		syncWebDir    = flag.String("sync-web", "", "Optional Voxell_Web directory to sync data/spaces_leaderboard.json and static/eval/spaces-receipts/")
-		workers       = flag.Int("workers", 4, "Concurrent case evaluations per model")
+		workers        = flag.Int("workers", 5, "Concurrent case evaluations per model")
+		parallelModels = flag.Int("parallel-models", 5, "Concurrent models evaluated in parallel")
 		mergeExisting = flag.Bool("merge-existing", false, "Merge into existing spaces_results.json")
 		openRouterEnv = flag.String("openrouter-env", "", "Path to openrouter.env (defaults to ~/.config/voxell/openrouter.env)")
 		forgeEnv      = flag.String("forge-env", "/home/jc/code/forge/.env.production", "Path to Forge env file")
@@ -61,12 +62,8 @@ func main() {
 		}
 	case *roster == "zero-cost":
 		specs = spaceseval.ZeroCostRoster()
-	case *roster == "openrouter-frontier" || *roster == "openrouter":
-		specs, err = eval.ResolveFrontierRoster(ctx)
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "resolve openrouter roster error: %v\n", err)
-			os.Exit(1)
-		}
+	case *roster == "openrouter-frontier" || *roster == "openrouter" || *roster == "multilab":
+		specs = spaceseval.SpacesMultiLabFrontierRoster()
 	case *roster == "ollama-cloud":
 		specs = append(specs, eval.OllamaCloudFrontierRoster...)
 	default:
@@ -86,8 +83,9 @@ func main() {
 		ToolsMDFile:   *toolsMDFile,
 		OutDir:        *outDir,
 		SyncWebDir:    *syncWebDir,
-		Workers:       *workers,
-		MergeExisting: *mergeExisting,
+		Workers:        *workers,
+		ParallelModels: *parallelModels,
+		MergeExisting:  *mergeExisting,
 		FilterCaseIDs: filterIDs,
 		Models:        specs,
 		Creds:         creds,

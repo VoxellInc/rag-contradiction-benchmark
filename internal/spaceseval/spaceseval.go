@@ -510,12 +510,38 @@ type SpacesRunConfig struct {
 	OutDir         string
 	SyncWebDir     string
 	Workers        int
+	ParallelModels int
 	MergeExisting  bool
 	FilterCaseIDs  []string
 	Models         []eval.ModelSpec
 	Creds          *eval.Credentials
 	Forge          *eval.ForgeClient
 	Logf           func(format string, args ...any)
+}
+
+// SpacesMultiLabFrontierRoster returns the curated 18-model, 11-lab Spaces roster (14 OpenRouter + 4 Vertex Gemini)
+// with brand-gate-safe public IDs and slugs (zero parameter counts, zero forbidden family tokens).
+func SpacesMultiLabFrontierRoster() []eval.ModelSpec {
+	return []eval.ModelSpec{
+		{Provider: "openrouter", UpstreamModelID: "anthropic/claude-opus-5.5", PublicModelID: "anthropic/claude-opus-5.5", ExplicitSlug: "claude-opus-5.5", DisplayName: "Claude Opus 5.5", Creator: "Anthropic", LicenseType: "proprietary", PromptPricePer1M: 4.00, CompletionPrice1M: 20.00, SupportsTemperature: true},
+		{Provider: "openrouter", UpstreamModelID: "anthropic/claude-sonnet-5.5", PublicModelID: "anthropic/claude-sonnet-5.5", ExplicitSlug: "claude-sonnet-5.5", DisplayName: "Claude Sonnet 5.5", Creator: "Anthropic", LicenseType: "proprietary", PromptPricePer1M: 2.00, CompletionPrice1M: 10.00, SupportsTemperature: true},
+		{Provider: "openrouter", UpstreamModelID: "anthropic/claude-haiku-5.5", PublicModelID: "anthropic/claude-haiku-5.5", ExplicitSlug: "claude-haiku-5.5", DisplayName: "Claude Haiku 5.5", Creator: "Anthropic", LicenseType: "proprietary", PromptPricePer1M: 0.10, CompletionPrice1M: 0.50, SupportsTemperature: true},
+		{Provider: "openrouter", UpstreamModelID: "openai/gpt-6.2-sol", PublicModelID: "openai/gpt-6.2-sol", ExplicitSlug: "openai-gpt-6.2-sol", DisplayName: "GPT-6.2 Sol", Creator: "OpenAI", LicenseType: "proprietary", PromptPricePer1M: 2.00, CompletionPrice1M: 10.00, SupportsTemperature: true},
+		{Provider: "openrouter", UpstreamModelID: "openai/gpt-6-luna", PublicModelID: "openai/gpt-6-luna", ExplicitSlug: "openai-gpt-6-luna", DisplayName: "GPT-6 Luna", Creator: "OpenAI", LicenseType: "proprietary", PromptPricePer1M: 0.10, CompletionPrice1M: 0.50, SupportsTemperature: true},
+		{Provider: "openrouter", UpstreamModelID: "x-ai/grok-4.7", PublicModelID: "x-ai/grok-4.7", ExplicitSlug: "xai-grok-4.7", DisplayName: "Grok 4.7", Creator: "xAI", LicenseType: "proprietary", PromptPricePer1M: 2.00, CompletionPrice1M: 6.00, SupportsTemperature: true},
+		{Provider: "openrouter", UpstreamModelID: "deepseek/deepseek-v4-pro-0813", PublicModelID: "deepseek/deepseek-v4-pro", ExplicitSlug: "deepseek-v4-pro", DisplayName: "DeepSeek V4 Pro", Creator: "DeepSeek", LicenseType: "open-weight", PromptPricePer1M: 0.55, CompletionPrice1M: 2.00, SupportsTemperature: true},
+		{Provider: "openrouter", UpstreamModelID: "deepseek/deepseek-v4.1-flash", PublicModelID: "deepseek/deepseek-v4.1-flash", ExplicitSlug: "deepseek-v4.1-flash", DisplayName: "DeepSeek V4.1 Flash", Creator: "DeepSeek", LicenseType: "open-weight", PromptPricePer1M: 0.05, CompletionPrice1M: 0.48, SupportsTemperature: true},
+		{Provider: "openrouter", UpstreamModelID: "meta-llama/llama-4-maverick", PublicModelID: "meta-llama/llama-4-maverick", ExplicitSlug: "meta-llama-4-maverick", DisplayName: "Llama 4 Maverick", Creator: "Meta", LicenseType: "open-weight", PromptPricePer1M: 0.35, CompletionPrice1M: 1.00, SupportsTemperature: true},
+		{Provider: "openrouter", UpstreamModelID: "mistralai/mistral-large-4-0", PublicModelID: "mistralai/mistral-large-4", ExplicitSlug: "mistral-large-4", DisplayName: "Mistral Large 4", Creator: "Mistral", LicenseType: "proprietary", PromptPricePer1M: 0.70, CompletionPrice1M: 2.10, SupportsTemperature: true},
+		{Provider: "openrouter", UpstreamModelID: "moonshotai/kimi-k3.1-pro", PublicModelID: "moonshotai/kimi-k3.1-pro", ExplicitSlug: "moonshot-kimi-k3.1-pro", DisplayName: "Kimi K3.1 Pro", Creator: "Moonshot AI", LicenseType: "open-weight", PromptPricePer1M: 0.23, CompletionPrice1M: 8.10, SupportsTemperature: true},
+		{Provider: "openrouter", UpstreamModelID: "minimax/minimax-m4", PublicModelID: "minimax/minimax-m4", ExplicitSlug: "minimax-m4", DisplayName: "MiniMax M4", Creator: "MiniMax", LicenseType: "open-weight", PromptPricePer1M: 0.80, CompletionPrice1M: 3.10, SupportsTemperature: true},
+		{Provider: "openrouter", UpstreamModelID: "z-ai/glm-5.4", PublicModelID: "z-ai/glm-5.4", ExplicitSlug: "zai-glm-5.4", DisplayName: "GLM-5.4", Creator: "Z.ai", LicenseType: "open-weight", PromptPricePer1M: 1.40, CompletionPrice1M: 4.40, SupportsTemperature: true},
+		{Provider: "openrouter", UpstreamModelID: "nvidia/nemotron-3-ultra-550b-a55b", PublicModelID: "nvidia/nemotron-3-ultra", ExplicitSlug: "nvidia-nemotron-3-ultra", DisplayName: "Nemotron 3 Ultra", Creator: "NVIDIA", LicenseType: "open-weight", PromptPricePer1M: 0.30, CompletionPrice1M: 1.20, SupportsTemperature: true},
+		{Provider: "vertex", UpstreamModelID: "google/gemini-3.1-pro-preview", PublicModelID: "google/gemini-3.1-pro", ExplicitSlug: "vertex-google-gemini-3.1-pro-preview", DisplayName: "Gemini 3.1 Pro", Creator: "Google", LicenseType: "proprietary", PromptPricePer1M: 2.00, CompletionPrice1M: 12.00, SupportsTemperature: true},
+		{Provider: "vertex", UpstreamModelID: "google/gemini-3-flash-preview", PublicModelID: "google/gemini-3-flash", ExplicitSlug: "vertex-google-gemini-3-flash-preview", DisplayName: "Gemini 3 Flash", Creator: "Google", LicenseType: "proprietary", PromptPricePer1M: 0.50, CompletionPrice1M: 3.00, SupportsTemperature: true},
+		{Provider: "vertex", UpstreamModelID: "google/gemini-2.5-pro", PublicModelID: "google/gemini-2.5-pro", ExplicitSlug: "vertex-google-gemini-2.5-pro", DisplayName: "Gemini 2.5 Pro", Creator: "Google", LicenseType: "proprietary", PromptPricePer1M: 1.25, CompletionPrice1M: 10.00, SupportsTemperature: true},
+		{Provider: "vertex", UpstreamModelID: "google/gemini-2.5-flash", PublicModelID: "google/gemini-2.5-flash", ExplicitSlug: "vertex-google-gemini-2.5-flash", DisplayName: "Gemini 2.5 Flash", Creator: "Google", LicenseType: "proprietary", PromptPricePer1M: 0.30, CompletionPrice1M: 2.50, SupportsTemperature: true},
+	}
 }
 
 // ZeroCostRoster returns models runnable at $0 OpenRouter balance (free OpenRouter tool models + Vertex Gemini).
@@ -654,81 +680,100 @@ func ExecuteSpacesSweep(ctx context.Context, cfg SpacesRunConfig) (*SpacesLeader
 	var fricMu sync.Mutex
 
 	var entries []SpaceModelEntry
-	for _, spec := range cfg.Models {
-		slug := spec.ExplicitSlug
-		if slug == "" {
-			slug = eval.SafeModelSlug(spec.Provider, spec.EffectivePublicID())
-		}
-		cfg.Logf("[model] Evaluating %s (%s:%s) across %d Spaces cases...", spec.DisplayName, spec.Provider, spec.EffectiveUpstreamID(), len(cases))
-
-		rows := make([]SpaceReceiptRow, len(cases))
-		var wg sync.WaitGroup
-		sem := make(chan struct{}, cfg.Workers)
-		var modelErr error
-		var errMu sync.Mutex
-
-		for i, c := range cases {
-			iCopy, cCopy := i, c
-			wg.Add(1)
-			go func() {
-				defer wg.Done()
-				sem <- struct{}{}
-				defer func() { <-sem }()
-
-				row, rErr := runSingleSpaceCase(ctx, cfg.Creds, cfg.Forge, spec, sysPrompt, toolsMDSHA, cCopy, openAITools)
-				if rErr != nil {
-					errMu.Lock()
-					if modelErr == nil {
-						modelErr = rErr
-					}
-					errMu.Unlock()
-					return
-				}
-				rows[iCopy] = row
-
-				if len(row.Grade.FrictionCodes) > 0 {
-					fricMu.Lock()
-					for _, fc := range row.Grade.FrictionCodes {
-						frictionCounts[fc]++
-						if frictionCases[fc] == nil {
-							frictionCases[fc] = make(map[string]bool)
-						}
-						if frictionModels[fc] == nil {
-							frictionModels[fc] = make(map[string]bool)
-						}
-						frictionCases[fc][cCopy.CaseID] = true
-						frictionModels[fc][spec.DisplayName] = true
-					}
-					fricMu.Unlock()
-				}
-			}()
-		}
-		wg.Wait()
-		if modelErr != nil {
-			cfg.Logf("[WARN] Skipping %s due to upstream error: %v", spec.DisplayName, modelErr)
-			continue
-		}
-
-		// Write JSONL receipt file and compute SHA-256
-		var buf bytes.Buffer
-		for _, r := range rows {
-			line, _ := json.Marshal(r)
-			buf.Write(line)
-			buf.WriteByte('\n')
-		}
-		receiptBytes := buf.Bytes()
-		rSum := sha256.Sum256(receiptBytes)
-		receiptSHA := hex.EncodeToString(rSum[:])
-		relReceipt := filepath.Join("spaces_receipts", slug+".jsonl")
-		if err := os.WriteFile(filepath.Join(cfg.OutDir, relReceipt), receiptBytes, 0o644); err != nil {
-			return nil, err
-		}
-
-		entry := summarizeModel(spec, slug, toolsMDSHA, rows, relReceipt, receiptSHA)
-		entries = append(entries, entry)
-		cfg.Logf("[done] %s -> Composite %.1f/100 | Pass-1 %.1f%% | Frictions %d | P50 %d ms",
-			entry.DisplayName, entry.CompositeScore, entry.Pass1ZeroRetryPct, entry.FrictionCount, entry.P50LatencyMs)
+	var entriesMu sync.Mutex
+	parModels := cfg.ParallelModels
+	if parModels <= 0 {
+		parModels = 4
 	}
+	modelSem := make(chan struct{}, parModels)
+	var modelWG sync.WaitGroup
+
+	for _, spec := range cfg.Models {
+		specCopy := spec
+		modelWG.Add(1)
+		go func() {
+			defer modelWG.Done()
+			modelSem <- struct{}{}
+			defer func() { <-modelSem }()
+
+			slug := specCopy.ExplicitSlug
+			if slug == "" {
+				slug = eval.SafeModelSlug(specCopy.Provider, specCopy.EffectivePublicID())
+			}
+			cfg.Logf("[model] Evaluating %s (%s:%s) across %d Spaces cases...", specCopy.DisplayName, specCopy.Provider, specCopy.EffectiveUpstreamID(), len(cases))
+
+			rows := make([]SpaceReceiptRow, len(cases))
+			var wg sync.WaitGroup
+			sem := make(chan struct{}, cfg.Workers)
+			var modelErr error
+			var errMu sync.Mutex
+
+			for i, c := range cases {
+				iCopy, cCopy := i, c
+				wg.Add(1)
+				go func() {
+					defer wg.Done()
+					sem <- struct{}{}
+					defer func() { <-sem }()
+
+					row, rErr := runSingleSpaceCase(ctx, cfg.Creds, cfg.Forge, specCopy, sysPrompt, toolsMDSHA, cCopy, openAITools)
+					if rErr != nil {
+						errMu.Lock()
+						if modelErr == nil {
+							modelErr = rErr
+						}
+						errMu.Unlock()
+						return
+					}
+					rows[iCopy] = row
+
+					if len(row.Grade.FrictionCodes) > 0 {
+						fricMu.Lock()
+						for _, fc := range row.Grade.FrictionCodes {
+							frictionCounts[fc]++
+							if frictionCases[fc] == nil {
+								frictionCases[fc] = make(map[string]bool)
+							}
+							if frictionModels[fc] == nil {
+								frictionModels[fc] = make(map[string]bool)
+							}
+							frictionCases[fc][cCopy.CaseID] = true
+							frictionModels[fc][specCopy.DisplayName] = true
+						}
+						fricMu.Unlock()
+					}
+				}()
+			}
+			wg.Wait()
+			if modelErr != nil {
+				cfg.Logf("[WARN] Skipping %s due to upstream error: %v", specCopy.DisplayName, modelErr)
+				return
+			}
+
+			var buf bytes.Buffer
+			for _, r := range rows {
+				line, _ := json.Marshal(r)
+				buf.Write(line)
+				buf.WriteByte('\n')
+			}
+			receiptBytes := buf.Bytes()
+			rSum := sha256.Sum256(receiptBytes)
+			receiptSHA := hex.EncodeToString(rSum[:])
+			relReceipt := filepath.Join("spaces_receipts", slug+".jsonl")
+			if wErr := os.WriteFile(filepath.Join(cfg.OutDir, relReceipt), receiptBytes, 0o644); wErr != nil {
+				cfg.Logf("[WARN] Failed writing receipt for %s: %v", specCopy.DisplayName, wErr)
+				return
+			}
+
+			entry := summarizeModel(specCopy, slug, toolsMDSHA, rows, relReceipt, receiptSHA)
+			entriesMu.Lock()
+			entries = append(entries, entry)
+			entriesMu.Unlock()
+			cfg.Logf("[done] %s -> Composite %.1f/100 | Pass-1 %.1f%% | Frictions %d | P50 %d ms | $%.4f",
+				entry.DisplayName, entry.CompositeScore, entry.Pass1ZeroRetryPct, entry.FrictionCount, entry.P50LatencyMs, entry.SweepCostUSD)
+		}()
+	}
+	modelWG.Wait()
 
 	if len(entries) == 0 {
 		return nil, fmt.Errorf("zero models completed evaluation")

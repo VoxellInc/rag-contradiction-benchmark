@@ -724,7 +724,7 @@ func CompleteChat(ctx context.Context, creds *Credentials, spec ModelSpec, messa
 	reqMap := map[string]any{
 		"model":      upstreamID,
 		"messages":   messages,
-		"max_tokens": 8192,
+		"max_tokens": 2048,
 	}
 	if spec.SupportsTemperature {
 		reqMap["temperature"] = 0

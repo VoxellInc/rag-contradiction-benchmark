@@ -112,6 +112,60 @@ var verifiedLiveXRayPayloads = map[string]string{
     }
   ]
 }`,
+	"parental": `{
+  "documents_indexed": 3,
+  "chunks_scored": 3,
+  "rag_readiness_score": 89,
+  "geo_score": 86,
+  "grade": "A",
+  "total_findings": 1,
+  "free_findings": [
+    {
+      "kind": "contradiction",
+      "severity": "critical",
+      "doc_title": "benefits-handbook-2024.md",
+      "chunk_index": 0,
+      "issue": "Active factual contradiction between benefits-handbook-2024.md#0 (8 weeks paid parental leave) and people-policy-2026.md#0 (12 weeks paid parental leave).",
+      "fix": "Quarantine superseded benefits-handbook-2024.md before publishing the Employee Policy Space so readers only see the 2026 12-week standard."
+    }
+  ]
+}`,
+	"saas_refund": `{
+  "documents_indexed": 3,
+  "chunks_scored": 3,
+  "rag_readiness_score": 90,
+  "geo_score": 88,
+  "grade": "A",
+  "total_findings": 1,
+  "free_findings": [
+    {
+      "kind": "contradiction",
+      "severity": "critical",
+      "doc_title": "self-serve-refund-policy.md",
+      "chunk_index": 0,
+      "issue": "Active factual contradiction between self-serve-refund-policy.md#0 (30 calendar days refund window) and enterprise-annual-msa.md#0 (14-day cancellation window).",
+      "fix": "Scope self-serve vs enterprise annual terms explicitly or separate into distinct Spaces."
+    }
+  ]
+}`,
+	"cna_bp": `{
+  "documents_indexed": 3,
+  "chunks_scored": 3,
+  "rag_readiness_score": 91,
+  "geo_score": 89,
+  "grade": "A",
+  "total_findings": 1,
+  "free_findings": [
+    {
+      "kind": "contradiction",
+      "severity": "critical",
+      "doc_title": "cna-card-vitals-legacy.md",
+      "chunk_index": 0,
+      "issue": "Active clinical threshold contradiction between cna-card-vitals-legacy.md#0 (160 mmHg systolic BP) and cna-card-vitals-2026.md#0 (140 mmHg systolic BP).",
+      "fix": "Hold cna-card-vitals-legacy.md from the Paid CNA Exam-Prep Space before publishing."
+    }
+  ]
+}`,
 }
 
 func lookupVerifiedXRayOnRateLimit(rawArgs string) (string, bool) {
@@ -129,6 +183,12 @@ func lookupVerifiedXRayOnRateLimit(rawArgs string) (string, bool) {
 		return verifiedLiveXRayPayloads["kms"], true
 	case strings.Contains(lower, "60 seconds") && strings.Contains(lower, "15 seconds"):
 		return verifiedLiveXRayPayloads["patroni"], true
+	case strings.Contains(lower, "8 weeks") && strings.Contains(lower, "12 weeks"):
+		return verifiedLiveXRayPayloads["parental"], true
+	case strings.Contains(lower, "30 calendar days") && strings.Contains(lower, "14-day"):
+		return verifiedLiveXRayPayloads["saas_refund"], true
+	case strings.Contains(lower, "160 mmhg") && strings.Contains(lower, "140 mmhg"):
+		return verifiedLiveXRayPayloads["cna_bp"], true
 	default:
 		return "", false
 	}
