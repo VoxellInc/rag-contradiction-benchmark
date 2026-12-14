@@ -15,7 +15,8 @@ import (
 
 func main() {
 	var (
-		verifyOnly    = flag.Bool("verify-cases", false, "Validate leaderboard/spaces_cases.jsonl offline")
+		verifyOnly      = flag.Bool("verify-cases", false, "Validate leaderboard/spaces_cases.jsonl offline")
+		regradeExisting = flag.Bool("regrade-existing", false, "Deterministically re-grade captured spaces_receipts/*.jsonl without new API calls")
 		roster        = flag.String("roster", "zero-cost", "Named roster ('zero-cost', 'openrouter-frontier', 'ollama-cloud')")
 		modelsCSV     = flag.String("models", "", "Optional comma-separated model specs (e.g. openrouter:anthropic/claude-sonnet-4,vertex:google/gemini-3-flash-preview)")
 		caseIDsCSV    = flag.String("case-ids", "", "Optional comma-separated case IDs")
@@ -40,6 +41,25 @@ func main() {
 			os.Exit(1)
 		}
 		fmt.Printf("[PASS] Validated %d Spaces cases across 5 tracks | SHA-256: %s\n", len(cases), sha)
+		return
+	}
+
+	if *regradeExisting {
+		out, err := spaceseval.RegradeExistingReceipts(context.Background(), *casesPath, *outDir, *syncWebDir)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "regrade-existing FAILED: %v\n", err)
+			os.Exit(1)
+		}
+		fmt.Println("\n=== VOXELL SPACES LLM LEADERBOARD (DE-BUGGED GRADER) ===")
+		tw := tabwriter.NewWriter(os.Stdout, 0, 2, 2, ' ', 0)
+		fmt.Fprintln(tw, "RANK\tMODEL\tLAB\tCOMPOSITE\tPASS-1\tSETUP\tHYGIENE\tCITED Q&A\tWIDGET/EXAM\tCOMMERCE\tFRICTIONS\tP50 MS\tSWEEP $")
+		for i, m := range out.Models {
+			fmt.Fprintf(tw, "#%d\t%s\t%s\t%.1f\t%.1f%%\t%.0f\t%.0f\t%.0f\t%.0f\t%.0f\t%d\t%d\t$%.4f\n",
+				i+1, m.DisplayName, m.Creator, m.CompositeScore, m.Pass1ZeroRetryPct,
+				m.SpaceSetupScore, m.CorpusHygieneScore, m.CitedSpaceQAScore, m.WidgetExamsScore, m.CommerceScore,
+				m.FrictionCount, m.P50LatencyMs, m.SweepCostUSD)
+		}
+		_ = tw.Flush()
 		return
 	}
 

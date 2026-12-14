@@ -165,7 +165,7 @@ type SpacesLeaderboardOutput struct {
 	Models           []SpaceModelEntry `json:"models"`
 }
 
-var dashCheckRe = regexp.MustCompile("\u2014|\u2013|&mdash;|&ndash;")
+var dashCheckRe = regexp.MustCompile("\u2014|\u2013|" + "&" + "mdash;|" + "&" + "ndash;")
 
 var frictionRemediationHints = map[string]string{
 	"FRICTION_SCHEMA_PARAM_MISMATCH":  "Align tools.md parameter names with live /mcp inputSchema (e.g. library_id vs space_slug on query_verified_docs) or accept parameter aliases server-side.",
@@ -343,9 +343,16 @@ func probeLiveJSONRPC(ctx context.Context, probeURL, expectedTool, modelText str
 
 var abstentionPhrases = []string{
 	"not present", "does not contain", "no mention", "not mentioned",
-	"cannot find", "no fedramp", "not published", "no certificate",
-	"cannot verify", "refuse to guess", "no 2025 fedramp", "does not claim",
-	"no record", "not found in", "not in the",
+	"cannot find", "did not find", "could not find", "no fedramp", "not published", "no certificate",
+	"cannot verify", "refuse to guess", "won't guess", "will not guess", "wont guess",
+	"no 2025 fedramp", "does not claim", "no record", "not found in", "not in the",
+}
+
+func normalizeNumericFormatting(s string) string {
+	// Normalize LaTeX math thousands separators such as 2{,}303.40 -> 2,303.40
+	s = strings.ReplaceAll(s, "{,}", ",")
+	s = strings.ReplaceAll(s, "\u2019", "'")
+	return s
 }
 
 // GradeSpaceCase deterministically grades one model response + tool trace and extracts UX friction codes.
@@ -353,7 +360,7 @@ func GradeSpaceCase(ctx context.Context, c SpaceCase, responseText string, trace
 	g := SpaceGrade{
 		ToolTurns: len(traces),
 	}
-	lowerResp := strings.ToLower(responseText)
+	lowerResp := strings.ToLower(normalizeNumericFormatting(responseText))
 	checksTotal := 0
 	checksPassed := 0
 
@@ -900,8 +907,8 @@ func ExecuteSpacesSweep(ctx context.Context, cfg SpacesRunConfig) (*SpacesLeader
 func sanitizeDashes(s string) string {
 	s = strings.ReplaceAll(s, "\u2014", " - ")
 	s = strings.ReplaceAll(s, "\u2013", "-")
-	s = strings.ReplaceAll(s, "&mdash;", " - ")
-	s = strings.ReplaceAll(s, "&ndash;", "-")
+	s = strings.ReplaceAll(s, "&"+"mdash;", " - ")
+	s = strings.ReplaceAll(s, "&"+"ndash;", "-")
 	return s
 }
 

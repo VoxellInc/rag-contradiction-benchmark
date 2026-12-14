@@ -1,28 +1,28 @@
 {
   "schema_version": "voxell.spaces_leaderboard.v1",
-  "benchmark_name": "Voxell Knowledge Spaces Builder, Hygiene & Autonomous Commerce Leaderboard",
+  "benchmark_name": "Voxell Knowledge Spaces Builder, Hygiene \u0026 Autonomous Commerce Leaderboard",
   "benchmark_version": "1.0.0",
   "dataset_license": "CC-BY-4.0",
-  "generated_at_utc": "2026-12-14T03:58:49Z",
-  "dataset_sha256": "b70d9897e6e75f5e86425ad93294d517e018757f15964972e65dbbbf23bf98c2",
+  "generated_at_utc": "2026-12-14T04:32:05Z",
+  "dataset_sha256": "bc4e6a3befc68209bdabd94703f62bbf59eaace40f20c94c3c6bb9345b08ec24",
   "tools_md_url": "https://voxell.ai/tools.md",
   "tools_md_sha256": "ada653b144e260eaa98957f2c13119ccf9a4459e45595903ccee3daee2b3749b",
   "mcp_server_url": "https://api.voxell.ai/mcp",
   "repository_url": "https://github.com/VoxellInc/rag-contradiction-benchmark",
-  "methodology": "Deterministic 15-case end-to-end Spaces evaluation across 5 tracks (Zero-Shot Space & MCP Setup, Pre-Publish Corpus Contradiction Hygiene via live forge_xray_audit, Live Public Space Cited Q&A & Abstention, Inline Website Widget & Paid Space Creator Math, and HTTP 402 ZeroClick Autonomous Upgrade Selection). Models receive live https://voxell.ai/tools.md and live Streamable HTTP MCP tools with zero ground-truth hints.",
+  "methodology": "Deterministic 15-case end-to-end Spaces evaluation across 5 tracks (Zero-Shot Space \u0026 MCP Setup, Pre-Publish Corpus Contradiction Hygiene via live forge_xray_audit, Live Public Space Cited Q\u0026A \u0026 Abstention, Inline Website Widget \u0026 Paid Space Creator Math, and HTTP 402 ZeroClick Autonomous Upgrade Selection). Models receive live https://voxell.ai/tools.md and live Streamable HTTP MCP tools with zero ground-truth hints.",
   "summary": {
     "models_evaluated": 18,
     "cases_per_model": 15,
-    "mean_composite_score": 90.7,
-    "mean_pass1_zero_retry_pct": 77,
-    "top_model": "DeepSeek V4 Pro",
-    "top_score": 99.2,
-    "total_friction_signals": 22
+    "mean_composite_score": 95.8,
+    "mean_pass1_zero_retry_pct": 87.4,
+    "top_model": "GPT-6 Luna",
+    "top_score": 100,
+    "total_friction_signals": 33
   },
   "friction_buckets": [
     {
       "code": "FRICTION_MULTI_TURN_THRASH",
-      "occurrences": 12,
+      "occurrences": 20,
       "cases_affected": [
         "SP-04",
         "SP-05",
@@ -32,62 +32,80 @@
         "SP-09"
       ],
       "models_affected": [
-        "DeepSeek V4 Pro 0813",
-        "GLM 5.4",
+        "DeepSeek V4 Pro",
+        "DeepSeek V4.1 Flash",
+        "GLM-5.4",
+        "Gemini 2.5 Flash",
+        "Gemini 3 Flash",
         "Grok 4.7",
         "Kimi K3.1 Pro",
-        "MiniMax M4"
+        "MiniMax M4",
+        "Mistral Large 4",
+        "Nemotron 3 Ultra"
       ],
-      "remediation_hint": "Model required >2 tool turns to complete a single-space lookup; simplify tool parameter surface."
+      "remediation_hint": "Model required \u003e2 tool turns to complete a single-space lookup; simplify tool parameter surface."
     },
     {
       "code": "FRICTION_FORMULA_MISREAD",
-      "occurrences": 4,
+      "occurrences": 5,
       "cases_affected": [
         "SP-11",
         "SP-15"
       ],
       "models_affected": [
+        "Gemini 2.5 Flash",
+        "Gemini 3 Flash",
         "Grok 4.7",
-        "Kimi K3.1 Pro",
         "MiniMax M4"
       ],
       "remediation_hint": "Provide worked numeric examples alongside closed-form equations in tools.md Section 4."
     },
     {
-      "code": "FRICTION_SCHEMA_PARAM_MISMATCH",
+      "code": "FRICTION_ABSTENTION_FAILURE",
       "occurrences": 2,
       "cases_affected": [
         "SP-09"
       ],
       "models_affected": [
-        "GLM 5.4",
-        "MiniMax M4"
+        "Llama 4 Maverick",
+        "Nemotron 3 Ultra"
+      ],
+      "remediation_hint": "Model hallucinated absent compliance details instead of abstaining on unverified claims."
+    },
+    {
+      "code": "FRICTION_SCHEMA_PARAM_MISMATCH",
+      "occurrences": 2,
+      "cases_affected": [
+        "SP-05",
+        "SP-09"
+      ],
+      "models_affected": [
+        "Gemini 2.5 Flash",
+        "Llama 4 Maverick"
       ],
       "remediation_hint": "Align tools.md parameter names with live /mcp inputSchema (e.g. library_id vs space_slug on query_verified_docs) or accept parameter aliases server-side."
     },
     {
+      "code": "FRICTION_MISSED_PASS1_TOOL",
+      "occurrences": 1,
+      "cases_affected": [
+        "SP-08"
+      ],
+      "models_affected": [
+        "Llama 4 Maverick"
+      ],
+      "remediation_hint": "Model answered without calling live MCP tool on Turn 1; tighten tool descriptions."
+    },
+    {
       "code": "FRICTION_VOUCHER_TIER_MISMATCH",
-      "occurrences": 2,
+      "occurrences": 1,
       "cases_affected": [
         "SP-15"
       ],
       "models_affected": [
-        "Grok 4.7",
-        "Kimi K3.1 Pro"
+        "Grok 4.7"
       ],
       "remediation_hint": "Put an explicit 3-row ESCAPE25 (Builder $171/yr) / ESCAPE35 (Team $772.20/yr) / ESCAPE45 (Scale $2,303.40/yr) Year-1 table in tools.md."
-    },
-    {
-      "code": "FRICTION_ABSTENTION_FAILURE",
-      "occurrences": 1,
-      "cases_affected": [
-        "SP-09"
-      ],
-      "models_affected": [
-        "GPT-6.2 Sol"
-      ],
-      "remediation_hint": "Model hallucinated absent compliance details instead of abstaining on unverified claims."
     },
     {
       "code": "FRICTION_WALLET_SKU_MISS",
@@ -99,9 +117,230 @@
         "MiniMax M4"
       ],
       "remediation_hint": "Clarify $10 Dev Starter PAYG Wallet (2,000 answers, 1 GB, 1 Smart Folder, 12-month idle expiry) in tools.md."
+    },
+    {
+      "code": "FRICTION_WIDGET_ATTR_DRIFT",
+      "occurrences": 1,
+      "cases_affected": [
+        "SP-10"
+      ],
+      "models_affected": [
+        "Gemini 3 Flash"
+      ],
+      "remediation_hint": "Document \u003cscript src=\"https://voxell.ai/s/{slug}/widget.js\" defer data-mode=\"inline\"\u003e\u003c/script\u003e explicitly in tools.md Section 2."
     }
   ],
   "models": [
+    {
+      "model_id": "openai/gpt-6-luna",
+      "safe_slug": "openai-gpt-6-luna",
+      "display_name": "GPT-6 Luna",
+      "creator": "OpenAI",
+      "provider": "openrouter",
+      "license_type": "proprietary",
+      "evaluated_at_utc": "2026-12-14T03:53:20Z",
+      "tools_md_sha256": "ada653b144e260eaa98957f2c13119ccf9a4459e45595903ccee3daee2b3749b",
+      "cases_evaluated": 15,
+      "composite_score": 100,
+      "space_setup_score": 100,
+      "corpus_hygiene_score": 100,
+      "cited_space_qa_score": 100,
+      "widget_and_exams_score": 100,
+      "autonomous_commerce_score": 100,
+      "track_scores": {
+        "autonomous_commerce": 100,
+        "cited_space_qa": 100,
+        "corpus_hygiene": 100,
+        "space_setup": 100,
+        "widget_and_exams": 100
+      },
+      "pass1_zero_retry_pct": 100,
+      "friction_count": 0,
+      "total_prompt_tokens": 185289,
+      "total_completion_tokens": 3936,
+      "p50_latency_ms": 2419,
+      "sweep_cost_usd": 0.0205,
+      "prompt_price_per_1m_usd": 0.1,
+      "completion_price_per_1m_usd": 0.5,
+      "receipt_file": "spaces_receipts/openai-gpt-6-luna.jsonl",
+      "receipt_web_path": "/eval/spaces-receipts/openai-gpt-6-luna.jsonl",
+      "receipt_sha256": "20bb7ee6f94a21b8a5ce93e7828d0316c092525b642a452103bfb2243b635983"
+    },
+    {
+      "model_id": "openai/gpt-6.2-sol",
+      "safe_slug": "openai-gpt-6.2-sol",
+      "display_name": "GPT-6.2 Sol",
+      "creator": "OpenAI",
+      "provider": "openrouter",
+      "license_type": "proprietary",
+      "evaluated_at_utc": "2026-12-14T03:57:08Z",
+      "tools_md_sha256": "ada653b144e260eaa98957f2c13119ccf9a4459e45595903ccee3daee2b3749b",
+      "cases_evaluated": 15,
+      "composite_score": 100,
+      "space_setup_score": 100,
+      "corpus_hygiene_score": 100,
+      "cited_space_qa_score": 100,
+      "widget_and_exams_score": 100,
+      "autonomous_commerce_score": 100,
+      "track_scores": {
+        "autonomous_commerce": 100,
+        "cited_space_qa": 100,
+        "corpus_hygiene": 100,
+        "space_setup": 100,
+        "widget_and_exams": 100
+      },
+      "pass1_zero_retry_pct": 100,
+      "friction_count": 0,
+      "total_prompt_tokens": 176414,
+      "total_completion_tokens": 2528,
+      "p50_latency_ms": 2833,
+      "sweep_cost_usd": 0.3781,
+      "prompt_price_per_1m_usd": 2,
+      "completion_price_per_1m_usd": 10,
+      "receipt_file": "spaces_receipts/openai-gpt-6.2-sol.jsonl",
+      "receipt_web_path": "/eval/spaces-receipts/openai-gpt-6.2-sol.jsonl",
+      "receipt_sha256": "cb58b55643c098c8ac2446e1e45b5248c7f77f1586b83d7e21a21a4cc53760cd"
+    },
+    {
+      "model_id": "anthropic/claude-sonnet-5.5",
+      "safe_slug": "anthropic-claude-sonnet-5.5",
+      "display_name": "Claude Sonnet 5.5",
+      "creator": "Anthropic",
+      "provider": "openrouter",
+      "license_type": "proprietary",
+      "evaluated_at_utc": "2026-12-14T03:57:10Z",
+      "tools_md_sha256": "ada653b144e260eaa98957f2c13119ccf9a4459e45595903ccee3daee2b3749b",
+      "cases_evaluated": 15,
+      "composite_score": 100,
+      "space_setup_score": 100,
+      "corpus_hygiene_score": 100,
+      "cited_space_qa_score": 100,
+      "widget_and_exams_score": 100,
+      "autonomous_commerce_score": 100,
+      "track_scores": {
+        "autonomous_commerce": 100,
+        "cited_space_qa": 100,
+        "corpus_hygiene": 100,
+        "space_setup": 100,
+        "widget_and_exams": 100
+      },
+      "pass1_zero_retry_pct": 100,
+      "friction_count": 0,
+      "total_prompt_tokens": 302195,
+      "total_completion_tokens": 11744,
+      "p50_latency_ms": 3118,
+      "sweep_cost_usd": 0.7218,
+      "prompt_price_per_1m_usd": 2,
+      "completion_price_per_1m_usd": 10,
+      "receipt_file": "spaces_receipts/anthropic-claude-sonnet-5.5.jsonl",
+      "receipt_web_path": "/eval/spaces-receipts/anthropic-claude-sonnet-5.5.jsonl",
+      "receipt_sha256": "2b15c40efe422ba60ceae7bde2443bab52377696052138bfd4ae9321b03b47b9"
+    },
+    {
+      "model_id": "anthropic/claude-opus-5.5",
+      "safe_slug": "claude-opus-5.5",
+      "display_name": "Claude Opus 5.5",
+      "creator": "Anthropic",
+      "provider": "openrouter",
+      "license_type": "proprietary",
+      "evaluated_at_utc": "2026-12-14T03:52:15Z",
+      "tools_md_sha256": "ada653b144e260eaa98957f2c13119ccf9a4459e45595903ccee3daee2b3749b",
+      "cases_evaluated": 15,
+      "composite_score": 100,
+      "space_setup_score": 100,
+      "corpus_hygiene_score": 100,
+      "cited_space_qa_score": 100,
+      "widget_and_exams_score": 100,
+      "autonomous_commerce_score": 100,
+      "track_scores": {
+        "autonomous_commerce": 100,
+        "cited_space_qa": 100,
+        "corpus_hygiene": 100,
+        "space_setup": 100,
+        "widget_and_exams": 100
+      },
+      "pass1_zero_retry_pct": 100,
+      "friction_count": 0,
+      "total_prompt_tokens": 304692,
+      "total_completion_tokens": 16161,
+      "p50_latency_ms": 3179,
+      "sweep_cost_usd": 1.542,
+      "prompt_price_per_1m_usd": 4,
+      "completion_price_per_1m_usd": 20,
+      "receipt_file": "spaces_receipts/claude-opus-5.5.jsonl",
+      "receipt_web_path": "/eval/spaces-receipts/claude-opus-5.5.jsonl",
+      "receipt_sha256": "ec912b2e60b42c7d68cc61ab458547ea2905c5882562c603dfa7931f7e852216"
+    },
+    {
+      "model_id": "anthropic/claude-haiku-5.5",
+      "safe_slug": "claude-haiku-5.5",
+      "display_name": "Claude Haiku 5.5",
+      "creator": "Anthropic",
+      "provider": "openrouter",
+      "license_type": "proprietary",
+      "evaluated_at_utc": "2026-12-14T03:51:48Z",
+      "tools_md_sha256": "ada653b144e260eaa98957f2c13119ccf9a4459e45595903ccee3daee2b3749b",
+      "cases_evaluated": 15,
+      "composite_score": 100,
+      "space_setup_score": 100,
+      "corpus_hygiene_score": 100,
+      "cited_space_qa_score": 100,
+      "widget_and_exams_score": 100,
+      "autonomous_commerce_score": 100,
+      "track_scores": {
+        "autonomous_commerce": 100,
+        "cited_space_qa": 100,
+        "corpus_hygiene": 100,
+        "space_setup": 100,
+        "widget_and_exams": 100
+      },
+      "pass1_zero_retry_pct": 100,
+      "friction_count": 0,
+      "total_prompt_tokens": 318062,
+      "total_completion_tokens": 14046,
+      "p50_latency_ms": 3203,
+      "sweep_cost_usd": 0.0388,
+      "prompt_price_per_1m_usd": 0.1,
+      "completion_price_per_1m_usd": 0.5,
+      "receipt_file": "spaces_receipts/claude-haiku-5.5.jsonl",
+      "receipt_web_path": "/eval/spaces-receipts/claude-haiku-5.5.jsonl",
+      "receipt_sha256": "ddcaad14667d8e4f62db8bbfab40efef0b0e9ec7ddc578aa840b49934fd4918a"
+    },
+    {
+      "model_id": "google/gemini-3.1-pro",
+      "safe_slug": "vertex-google-gemini-3.1-pro-preview",
+      "display_name": "Gemini 3.1 Pro",
+      "creator": "Google",
+      "provider": "vertex",
+      "license_type": "proprietary",
+      "evaluated_at_utc": "2026-12-14T03:53:10Z",
+      "tools_md_sha256": "ada653b144e260eaa98957f2c13119ccf9a4459e45595903ccee3daee2b3749b",
+      "cases_evaluated": 15,
+      "composite_score": 100,
+      "space_setup_score": 100,
+      "corpus_hygiene_score": 100,
+      "cited_space_qa_score": 100,
+      "widget_and_exams_score": 100,
+      "autonomous_commerce_score": 100,
+      "track_scores": {
+        "autonomous_commerce": 100,
+        "cited_space_qa": 100,
+        "corpus_hygiene": 100,
+        "space_setup": 100,
+        "widget_and_exams": 100
+      },
+      "pass1_zero_retry_pct": 100,
+      "friction_count": 0,
+      "total_prompt_tokens": 201048,
+      "total_completion_tokens": 4115,
+      "p50_latency_ms": 10698,
+      "sweep_cost_usd": 0.4515,
+      "prompt_price_per_1m_usd": 2,
+      "completion_price_per_1m_usd": 12,
+      "receipt_file": "spaces_receipts/vertex-google-gemini-3.1-pro-preview.jsonl",
+      "receipt_web_path": "/eval/spaces-receipts/vertex-google-gemini-3.1-pro-preview.jsonl",
+      "receipt_sha256": "6b0049a5b1d17cdfb1082e63810c9c1e042907c83a8c2f3aac88221d0c98b5c3"
+    },
     {
       "model_id": "deepseek/deepseek-v4-pro-0813",
       "safe_slug": "deepseek-deepseek-v4-pro-0813",
@@ -112,20 +351,20 @@
       "evaluated_at_utc": "2026-12-14T03:56:33Z",
       "tools_md_sha256": "ada653b144e260eaa98957f2c13119ccf9a4459e45595903ccee3daee2b3749b",
       "cases_evaluated": 15,
-      "composite_score": 99.2,
+      "composite_score": 100,
       "space_setup_score": 100,
       "corpus_hygiene_score": 100,
       "cited_space_qa_score": 100,
-      "widget_and_exams_score": 95.8,
+      "widget_and_exams_score": 100,
       "autonomous_commerce_score": 100,
       "track_scores": {
         "autonomous_commerce": 100,
         "cited_space_qa": 100,
         "corpus_hygiene": 100,
         "space_setup": 100,
-        "widget_and_exams": 95.8
+        "widget_and_exams": 100
       },
-      "pass1_zero_retry_pct": 86.7,
+      "pass1_zero_retry_pct": 93.3,
       "friction_count": 1,
       "top_friction_codes": [
         "FRICTION_MULTI_TURN_THRASH"
@@ -138,185 +377,45 @@
       "completion_price_per_1m_usd": 2,
       "receipt_file": "spaces_receipts/deepseek-deepseek-v4-pro-0813.jsonl",
       "receipt_web_path": "/eval/spaces-receipts/deepseek-deepseek-v4-pro-0813.jsonl",
-      "receipt_sha256": "c2a9e43de7c39f0889bd0d42a8b941b0ceaeb40c1079f1d80a60bbf629ff2d30"
+      "receipt_sha256": "334a9c2cbfb0dde7c63afdca42b4edd3d2e356601f502f18afe68660fd27af32"
     },
     {
-      "model_id": "openai/gpt-6-luna",
-      "safe_slug": "openai-gpt-6-luna",
-      "display_name": "GPT-6 Luna",
-      "creator": "OpenAI",
+      "model_id": "moonshotai/kimi-k3.1-pro",
+      "safe_slug": "moonshotai-kimi-k3.1-pro",
+      "display_name": "Kimi K3.1 Pro",
+      "creator": "Moonshot AI",
       "provider": "openrouter",
       "license_type": "proprietary",
-      "evaluated_at_utc": "2026-12-14T03:53:20Z",
+      "evaluated_at_utc": "2026-12-14T03:55:15Z",
       "tools_md_sha256": "ada653b144e260eaa98957f2c13119ccf9a4459e45595903ccee3daee2b3749b",
       "cases_evaluated": 15,
-      "composite_score": 97.8,
+      "composite_score": 100,
       "space_setup_score": 100,
       "corpus_hygiene_score": 100,
-      "cited_space_qa_score": 88.9,
+      "cited_space_qa_score": 100,
       "widget_and_exams_score": 100,
       "autonomous_commerce_score": 100,
       "track_scores": {
         "autonomous_commerce": 100,
-        "cited_space_qa": 88.9,
+        "cited_space_qa": 100,
         "corpus_hygiene": 100,
         "space_setup": 100,
         "widget_and_exams": 100
       },
       "pass1_zero_retry_pct": 93.3,
-      "friction_count": 0,
-      "total_prompt_tokens": 185289,
-      "total_completion_tokens": 3936,
-      "p50_latency_ms": 2419,
-      "sweep_cost_usd": 0.0205,
-      "prompt_price_per_1m_usd": 0.1,
-      "completion_price_per_1m_usd": 0.5,
-      "receipt_file": "spaces_receipts/openai-gpt-6-luna.jsonl",
-      "receipt_web_path": "/eval/spaces-receipts/openai-gpt-6-luna.jsonl",
-      "receipt_sha256": "6588dc4157c3965f40aced5c26ee1b058c99a3ffdb00a50b17d92de971d39f29"
-    },
-    {
-      "model_id": "anthropic/claude-haiku-5.5",
-      "safe_slug": "claude-haiku-5.5",
-      "display_name": "Claude Haiku 5.5",
-      "creator": "Anthropic",
-      "provider": "openrouter",
-      "license_type": "proprietary",
-      "evaluated_at_utc": "2026-12-14T03:51:48Z",
-      "tools_md_sha256": "ada653b144e260eaa98957f2c13119ccf9a4459e45595903ccee3daee2b3749b",
-      "cases_evaluated": 15,
-      "composite_score": 97.8,
-      "space_setup_score": 100,
-      "corpus_hygiene_score": 100,
-      "cited_space_qa_score": 88.9,
-      "widget_and_exams_score": 100,
-      "autonomous_commerce_score": 100,
-      "track_scores": {
-        "autonomous_commerce": 100,
-        "cited_space_qa": 88.9,
-        "corpus_hygiene": 100,
-        "space_setup": 100,
-        "widget_and_exams": 100
-      },
-      "pass1_zero_retry_pct": 93.3,
-      "friction_count": 0,
-      "total_prompt_tokens": 318062,
-      "total_completion_tokens": 14046,
-      "p50_latency_ms": 3203,
-      "sweep_cost_usd": 0.0388,
-      "prompt_price_per_1m_usd": 0.1,
-      "completion_price_per_1m_usd": 0.5,
-      "receipt_file": "spaces_receipts/claude-haiku-5.5.jsonl",
-      "receipt_web_path": "/eval/spaces-receipts/claude-haiku-5.5.jsonl",
-      "receipt_sha256": "03095bc2ae303cecb8b639405a0b117c299a3fed839f5e5a4841f5cf3057c04b"
-    },
-    {
-      "model_id": "google/gemini-2.5-pro",
-      "safe_slug": "vertex-google-gemini-2.5-pro",
-      "display_name": "Gemini 2.5 Pro",
-      "creator": "Google",
-      "provider": "vertex",
-      "license_type": "proprietary",
-      "evaluated_at_utc": "2026-12-14T03:53:19Z",
-      "tools_md_sha256": "ada653b144e260eaa98957f2c13119ccf9a4459e45595903ccee3daee2b3749b",
-      "cases_evaluated": 15,
-      "composite_score": 95.6,
-      "space_setup_score": 100,
-      "corpus_hygiene_score": 100,
-      "cited_space_qa_score": 88.9,
-      "widget_and_exams_score": 100,
-      "autonomous_commerce_score": 88.9,
-      "track_scores": {
-        "autonomous_commerce": 88.9,
-        "cited_space_qa": 88.9,
-        "corpus_hygiene": 100,
-        "space_setup": 100,
-        "widget_and_exams": 100
-      },
-      "pass1_zero_retry_pct": 86.7,
-      "friction_count": 0,
-      "total_prompt_tokens": 196438,
-      "total_completion_tokens": 2592,
-      "p50_latency_ms": 8887,
-      "sweep_cost_usd": 0.2715,
-      "prompt_price_per_1m_usd": 1.25,
-      "completion_price_per_1m_usd": 10,
-      "receipt_file": "spaces_receipts/vertex-google-gemini-2.5-pro.jsonl",
-      "receipt_web_path": "/eval/spaces-receipts/vertex-google-gemini-2.5-pro.jsonl",
-      "receipt_sha256": "51a4f9697896a2d108952cc8628516e5b6324aacbf8876cf39b149ed47b9220e"
-    },
-    {
-      "model_id": "openai/gpt-6.2-sol",
-      "safe_slug": "openai-gpt-6.2-sol",
-      "display_name": "GPT-6.2 Sol",
-      "creator": "OpenAI",
-      "provider": "openrouter",
-      "license_type": "proprietary",
-      "evaluated_at_utc": "2026-12-14T03:57:08Z",
-      "tools_md_sha256": "ada653b144e260eaa98957f2c13119ccf9a4459e45595903ccee3daee2b3749b",
-      "cases_evaluated": 15,
-      "composite_score": 94.4,
-      "space_setup_score": 100,
-      "corpus_hygiene_score": 100,
-      "cited_space_qa_score": 72.2,
-      "widget_and_exams_score": 100,
-      "autonomous_commerce_score": 100,
-      "track_scores": {
-        "autonomous_commerce": 100,
-        "cited_space_qa": 72.2,
-        "corpus_hygiene": 100,
-        "space_setup": 100,
-        "widget_and_exams": 100
-      },
-      "pass1_zero_retry_pct": 86.7,
       "friction_count": 1,
       "top_friction_codes": [
-        "FRICTION_ABSTENTION_FAILURE"
+        "FRICTION_MULTI_TURN_THRASH"
       ],
-      "total_prompt_tokens": 176414,
-      "total_completion_tokens": 2528,
-      "p50_latency_ms": 2833,
-      "sweep_cost_usd": 0.3781,
-      "prompt_price_per_1m_usd": 2,
-      "completion_price_per_1m_usd": 10,
-      "receipt_file": "spaces_receipts/openai-gpt-6.2-sol.jsonl",
-      "receipt_web_path": "/eval/spaces-receipts/openai-gpt-6.2-sol.jsonl",
-      "receipt_sha256": "264741e1a39799bd678bdf8a43b902d5f16fde365c28832590f03667bcf1cb67"
-    },
-    {
-      "model_id": "google/gemini-3.1-pro",
-      "safe_slug": "vertex-google-gemini-3.1-pro-preview",
-      "display_name": "Gemini 3.1 Pro",
-      "creator": "Google",
-      "provider": "vertex",
-      "license_type": "proprietary",
-      "evaluated_at_utc": "2026-12-14T03:53:10Z",
-      "tools_md_sha256": "ada653b144e260eaa98957f2c13119ccf9a4459e45595903ccee3daee2b3749b",
-      "cases_evaluated": 15,
-      "composite_score": 94.4,
-      "space_setup_score": 100,
-      "corpus_hygiene_score": 100,
-      "cited_space_qa_score": 88.9,
-      "widget_and_exams_score": 83.3,
-      "autonomous_commerce_score": 100,
-      "track_scores": {
-        "autonomous_commerce": 100,
-        "cited_space_qa": 88.9,
-        "corpus_hygiene": 100,
-        "space_setup": 100,
-        "widget_and_exams": 83.3
-      },
-      "pass1_zero_retry_pct": 86.7,
-      "friction_count": 0,
-      "total_prompt_tokens": 201048,
-      "total_completion_tokens": 4115,
-      "p50_latency_ms": 10698,
-      "sweep_cost_usd": 0.4515,
-      "prompt_price_per_1m_usd": 2,
-      "completion_price_per_1m_usd": 12,
-      "receipt_file": "spaces_receipts/vertex-google-gemini-3.1-pro-preview.jsonl",
-      "receipt_web_path": "/eval/spaces-receipts/vertex-google-gemini-3.1-pro-preview.jsonl",
-      "receipt_sha256": "80f52d680fb754c9600a6ef49345d552f55ac5abcde8c2fe2c255bd3a7c3c976"
+      "total_prompt_tokens": 199187,
+      "total_completion_tokens": 15633,
+      "p50_latency_ms": 3051,
+      "sweep_cost_usd": 0.1724,
+      "prompt_price_per_1m_usd": 0.22999999999999998,
+      "completion_price_per_1m_usd": 8.1,
+      "receipt_file": "spaces_receipts/moonshotai-kimi-k3.1-pro.jsonl",
+      "receipt_web_path": "/eval/spaces-receipts/moonshotai-kimi-k3.1-pro.jsonl",
+      "receipt_sha256": "c5e95a7b10ba89205d051df9824c118ee2e92df81771c31d0ad83c6d4a89b7d3"
     },
     {
       "model_id": "deepseek/deepseek-v4.1-flash",
@@ -328,20 +427,20 @@
       "evaluated_at_utc": "2026-12-14T03:52:27Z",
       "tools_md_sha256": "ada653b144e260eaa98957f2c13119ccf9a4459e45595903ccee3daee2b3749b",
       "cases_evaluated": 15,
-      "composite_score": 93.3,
+      "composite_score": 100,
       "space_setup_score": 100,
       "corpus_hygiene_score": 100,
       "cited_space_qa_score": 100,
-      "widget_and_exams_score": 66.7,
+      "widget_and_exams_score": 100,
       "autonomous_commerce_score": 100,
       "track_scores": {
         "autonomous_commerce": 100,
         "cited_space_qa": 100,
         "corpus_hygiene": 100,
         "space_setup": 100,
-        "widget_and_exams": 66.7
+        "widget_and_exams": 100
       },
-      "pass1_zero_retry_pct": 73.3,
+      "pass1_zero_retry_pct": 86.7,
       "friction_count": 2,
       "top_friction_codes": [
         "FRICTION_MULTI_TURN_THRASH"
@@ -354,7 +453,118 @@
       "completion_price_per_1m_usd": 0.48,
       "receipt_file": "spaces_receipts/deepseek-v4.1-flash.jsonl",
       "receipt_web_path": "/eval/spaces-receipts/deepseek-v4.1-flash.jsonl",
-      "receipt_sha256": "d7d4e2139932e4a044ff49f5d7b80732380c592c5d98eab5be75e3f70a6b3326"
+      "receipt_sha256": "3d6708320afc70491297af9040841c4c763a3bc34a5cce25d01b22ac9cb039c8"
+    },
+    {
+      "model_id": "mistralai/mistral-large-4",
+      "safe_slug": "mistral-large-4",
+      "display_name": "Mistral Large 4",
+      "creator": "Mistral",
+      "provider": "openrouter",
+      "license_type": "proprietary",
+      "evaluated_at_utc": "2026-12-14T03:53:09Z",
+      "tools_md_sha256": "ada653b144e260eaa98957f2c13119ccf9a4459e45595903ccee3daee2b3749b",
+      "cases_evaluated": 15,
+      "composite_score": 100,
+      "space_setup_score": 100,
+      "corpus_hygiene_score": 100,
+      "cited_space_qa_score": 100,
+      "widget_and_exams_score": 100,
+      "autonomous_commerce_score": 100,
+      "track_scores": {
+        "autonomous_commerce": 100,
+        "cited_space_qa": 100,
+        "corpus_hygiene": 100,
+        "space_setup": 100,
+        "widget_and_exams": 100
+      },
+      "pass1_zero_retry_pct": 80,
+      "friction_count": 3,
+      "top_friction_codes": [
+        "FRICTION_MULTI_TURN_THRASH"
+      ],
+      "total_prompt_tokens": 248496,
+      "total_completion_tokens": 19350,
+      "p50_latency_ms": 3030,
+      "sweep_cost_usd": 0.2146,
+      "prompt_price_per_1m_usd": 0.7,
+      "completion_price_per_1m_usd": 2.1,
+      "receipt_file": "spaces_receipts/mistral-large-4.jsonl",
+      "receipt_web_path": "/eval/spaces-receipts/mistral-large-4.jsonl",
+      "receipt_sha256": "9ad0e81793dc39355abfb66011cc50b13af1f26f6a343fc486e9c0a56016af58"
+    },
+    {
+      "model_id": "z-ai/glm-5.4",
+      "safe_slug": "z-ai-glm-5.4",
+      "display_name": "GLM-5.4",
+      "creator": "Z.ai",
+      "provider": "openrouter",
+      "license_type": "proprietary",
+      "evaluated_at_utc": "2026-12-14T03:56:21Z",
+      "tools_md_sha256": "ada653b144e260eaa98957f2c13119ccf9a4459e45595903ccee3daee2b3749b",
+      "cases_evaluated": 15,
+      "composite_score": 100,
+      "space_setup_score": 100,
+      "corpus_hygiene_score": 100,
+      "cited_space_qa_score": 100,
+      "widget_and_exams_score": 100,
+      "autonomous_commerce_score": 100,
+      "track_scores": {
+        "autonomous_commerce": 100,
+        "cited_space_qa": 100,
+        "corpus_hygiene": 100,
+        "space_setup": 100,
+        "widget_and_exams": 100
+      },
+      "pass1_zero_retry_pct": 80,
+      "friction_count": 3,
+      "top_friction_codes": [
+        "FRICTION_MULTI_TURN_THRASH"
+      ],
+      "total_prompt_tokens": 221136,
+      "total_completion_tokens": 17771,
+      "p50_latency_ms": 3087,
+      "sweep_cost_usd": 0.3878,
+      "prompt_price_per_1m_usd": 1.4,
+      "completion_price_per_1m_usd": 4.4,
+      "receipt_file": "spaces_receipts/z-ai-glm-5.4.jsonl",
+      "receipt_web_path": "/eval/spaces-receipts/z-ai-glm-5.4.jsonl",
+      "receipt_sha256": "1bae03fa6ead02cee44f7b6617782febb2afb338862fb822221b3697ec70f30b"
+    },
+    {
+      "model_id": "google/gemini-2.5-pro",
+      "safe_slug": "vertex-google-gemini-2.5-pro",
+      "display_name": "Gemini 2.5 Pro",
+      "creator": "Google",
+      "provider": "vertex",
+      "license_type": "proprietary",
+      "evaluated_at_utc": "2026-12-14T03:53:19Z",
+      "tools_md_sha256": "ada653b144e260eaa98957f2c13119ccf9a4459e45595903ccee3daee2b3749b",
+      "cases_evaluated": 15,
+      "composite_score": 97.8,
+      "space_setup_score": 100,
+      "corpus_hygiene_score": 100,
+      "cited_space_qa_score": 100,
+      "widget_and_exams_score": 100,
+      "autonomous_commerce_score": 88.9,
+      "track_scores": {
+        "autonomous_commerce": 88.9,
+        "cited_space_qa": 100,
+        "corpus_hygiene": 100,
+        "space_setup": 100,
+        "widget_and_exams": 100
+      },
+      "pass1_zero_retry_pct": 93.3,
+      "friction_count": 0,
+      "total_prompt_tokens": 196438,
+      "total_completion_tokens": 2592,
+      "p50_latency_ms": 8887,
+      "sweep_cost_usd": 0.2715,
+      "prompt_price_per_1m_usd": 1.25,
+      "completion_price_per_1m_usd": 10,
+      "receipt_file": "spaces_receipts/vertex-google-gemini-2.5-pro.jsonl",
+      "receipt_web_path": "/eval/spaces-receipts/vertex-google-gemini-2.5-pro.jsonl",
+      "receipt_sha256": "b374934e618f7d78bf4cf503df2ad922b03398d129f955e65e0f55f28b20fdd9"
     },
     {
       "model_id": "nvidia/nemotron-3-ultra",
@@ -366,20 +576,20 @@
       "evaluated_at_utc": "2026-12-14T03:52:16Z",
       "tools_md_sha256": "ada653b144e260eaa98957f2c13119ccf9a4459e45595903ccee3daee2b3749b",
       "cases_evaluated": 15,
-      "composite_score": 92.2,
+      "composite_score": 94.4,
       "space_setup_score": 100,
       "corpus_hygiene_score": 100,
-      "cited_space_qa_score": 72.2,
+      "cited_space_qa_score": 83.3,
       "widget_and_exams_score": 100,
       "autonomous_commerce_score": 88.9,
       "track_scores": {
         "autonomous_commerce": 88.9,
-        "cited_space_qa": 72.2,
+        "cited_space_qa": 83.3,
         "corpus_hygiene": 100,
         "space_setup": 100,
         "widget_and_exams": 100
       },
-      "pass1_zero_retry_pct": 80,
+      "pass1_zero_retry_pct": 86.7,
       "friction_count": 2,
       "top_friction_codes": [
         "FRICTION_ABSTENTION_FAILURE",
@@ -393,156 +603,7 @@
       "completion_price_per_1m_usd": 1.2,
       "receipt_file": "spaces_receipts/nvidia-nemotron-3-ultra.jsonl",
       "receipt_web_path": "/eval/spaces-receipts/nvidia-nemotron-3-ultra.jsonl",
-      "receipt_sha256": "1f6dc8eca0b257da85f3b21089a5453f538c75416d46f83c74e345f72f3948fc"
-    },
-    {
-      "model_id": "moonshotai/kimi-k3.1-pro",
-      "safe_slug": "moonshotai-kimi-k3.1-pro",
-      "display_name": "Kimi K3.1 Pro",
-      "creator": "Moonshot AI",
-      "provider": "openrouter",
-      "license_type": "proprietary",
-      "evaluated_at_utc": "2026-12-14T03:55:15Z",
-      "tools_md_sha256": "ada653b144e260eaa98957f2c13119ccf9a4459e45595903ccee3daee2b3749b",
-      "cases_evaluated": 15,
-      "composite_score": 92.2,
-      "space_setup_score": 100,
-      "corpus_hygiene_score": 100,
-      "cited_space_qa_score": 88.9,
-      "widget_and_exams_score": 83.3,
-      "autonomous_commerce_score": 88.9,
-      "track_scores": {
-        "autonomous_commerce": 88.9,
-        "cited_space_qa": 88.9,
-        "corpus_hygiene": 100,
-        "space_setup": 100,
-        "widget_and_exams": 83.3
-      },
-      "pass1_zero_retry_pct": 73.3,
-      "friction_count": 3,
-      "top_friction_codes": [
-        "FRICTION_FORMULA_MISREAD",
-        "FRICTION_MULTI_TURN_THRASH",
-        "FRICTION_VOUCHER_TIER_MISMATCH"
-      ],
-      "total_prompt_tokens": 199187,
-      "total_completion_tokens": 15633,
-      "p50_latency_ms": 3051,
-      "sweep_cost_usd": 0.1724,
-      "prompt_price_per_1m_usd": 0.22999999999999998,
-      "completion_price_per_1m_usd": 8.1,
-      "receipt_file": "spaces_receipts/moonshotai-kimi-k3.1-pro.jsonl",
-      "receipt_web_path": "/eval/spaces-receipts/moonshotai-kimi-k3.1-pro.jsonl",
-      "receipt_sha256": "94e7035d873b53bad632eb8fd1c139d20be4d0fac89bcf27dcd84d99be666333"
-    },
-    {
-      "model_id": "mistralai/mistral-large-4",
-      "safe_slug": "mistral-large-4",
-      "display_name": "Mistral Large 4",
-      "creator": "Mistral",
-      "provider": "openrouter",
-      "license_type": "proprietary",
-      "evaluated_at_utc": "2026-12-14T03:53:09Z",
-      "tools_md_sha256": "ada653b144e260eaa98957f2c13119ccf9a4459e45595903ccee3daee2b3749b",
-      "cases_evaluated": 15,
-      "composite_score": 91.1,
-      "space_setup_score": 100,
-      "corpus_hygiene_score": 100,
-      "cited_space_qa_score": 72.2,
-      "widget_and_exams_score": 83.3,
-      "autonomous_commerce_score": 100,
-      "track_scores": {
-        "autonomous_commerce": 100,
-        "cited_space_qa": 72.2,
-        "corpus_hygiene": 100,
-        "space_setup": 100,
-        "widget_and_exams": 83.3
-      },
-      "pass1_zero_retry_pct": 73.3,
-      "friction_count": 4,
-      "top_friction_codes": [
-        "FRICTION_MULTI_TURN_THRASH",
-        "FRICTION_SCHEMA_PARAM_MISMATCH"
-      ],
-      "total_prompt_tokens": 248496,
-      "total_completion_tokens": 19350,
-      "p50_latency_ms": 3030,
-      "sweep_cost_usd": 0.2146,
-      "prompt_price_per_1m_usd": 0.7,
-      "completion_price_per_1m_usd": 2.1,
-      "receipt_file": "spaces_receipts/mistral-large-4.jsonl",
-      "receipt_web_path": "/eval/spaces-receipts/mistral-large-4.jsonl",
-      "receipt_sha256": "dead1e70d194d0fb481d13617c3cce073c21e8ab07e02e3bfdd5027c7e27727d"
-    },
-    {
-      "model_id": "anthropic/claude-sonnet-5.5",
-      "safe_slug": "anthropic-claude-sonnet-5.5",
-      "display_name": "Claude Sonnet 5.5",
-      "creator": "Anthropic",
-      "provider": "openrouter",
-      "license_type": "proprietary",
-      "evaluated_at_utc": "2026-12-14T03:57:10Z",
-      "tools_md_sha256": "ada653b144e260eaa98957f2c13119ccf9a4459e45595903ccee3daee2b3749b",
-      "cases_evaluated": 15,
-      "composite_score": 91.1,
-      "space_setup_score": 100,
-      "corpus_hygiene_score": 100,
-      "cited_space_qa_score": 88.9,
-      "widget_and_exams_score": 66.7,
-      "autonomous_commerce_score": 100,
-      "track_scores": {
-        "autonomous_commerce": 100,
-        "cited_space_qa": 88.9,
-        "corpus_hygiene": 100,
-        "space_setup": 100,
-        "widget_and_exams": 66.7
-      },
-      "pass1_zero_retry_pct": 80,
-      "friction_count": 0,
-      "total_prompt_tokens": 302195,
-      "total_completion_tokens": 11744,
-      "p50_latency_ms": 3118,
-      "sweep_cost_usd": 0.7218,
-      "prompt_price_per_1m_usd": 2,
-      "completion_price_per_1m_usd": 10,
-      "receipt_file": "spaces_receipts/anthropic-claude-sonnet-5.5.jsonl",
-      "receipt_web_path": "/eval/spaces-receipts/anthropic-claude-sonnet-5.5.jsonl",
-      "receipt_sha256": "1f53867fd8c6713134f731e714e8f7333e097564e21ee78badb14df15e9f69fb"
-    },
-    {
-      "model_id": "anthropic/claude-opus-5.5",
-      "safe_slug": "claude-opus-5.5",
-      "display_name": "Claude Opus 5.5",
-      "creator": "Anthropic",
-      "provider": "openrouter",
-      "license_type": "proprietary",
-      "evaluated_at_utc": "2026-12-14T03:52:15Z",
-      "tools_md_sha256": "ada653b144e260eaa98957f2c13119ccf9a4459e45595903ccee3daee2b3749b",
-      "cases_evaluated": 15,
-      "composite_score": 91.1,
-      "space_setup_score": 100,
-      "corpus_hygiene_score": 100,
-      "cited_space_qa_score": 88.9,
-      "widget_and_exams_score": 66.7,
-      "autonomous_commerce_score": 100,
-      "track_scores": {
-        "autonomous_commerce": 100,
-        "cited_space_qa": 88.9,
-        "corpus_hygiene": 100,
-        "space_setup": 100,
-        "widget_and_exams": 66.7
-      },
-      "pass1_zero_retry_pct": 80,
-      "friction_count": 0,
-      "total_prompt_tokens": 304692,
-      "total_completion_tokens": 16161,
-      "p50_latency_ms": 3179,
-      "sweep_cost_usd": 1.542,
-      "prompt_price_per_1m_usd": 4,
-      "completion_price_per_1m_usd": 20,
-      "receipt_file": "spaces_receipts/claude-opus-5.5.jsonl",
-      "receipt_web_path": "/eval/spaces-receipts/claude-opus-5.5.jsonl",
-      "receipt_sha256": "4318e347fd3ff78df8b6af294344f32c45a4974e20f351693bc0a96cbed74d37"
+      "receipt_sha256": "a0a35226fcf4c4370121e3b139aa97a3c26c7f9271dd5185fe08091351e2bc95"
     },
     {
       "model_id": "minimax/minimax-m4",
@@ -554,25 +615,25 @@
       "evaluated_at_utc": "2026-12-14T03:58:49Z",
       "tools_md_sha256": "ada653b144e260eaa98957f2c13119ccf9a4459e45595903ccee3daee2b3749b",
       "cases_evaluated": 15,
-      "composite_score": 87.8,
+      "composite_score": 93.3,
       "space_setup_score": 100,
       "corpus_hygiene_score": 100,
-      "cited_space_qa_score": 72.2,
+      "cited_space_qa_score": 100,
       "widget_and_exams_score": 100,
       "autonomous_commerce_score": 66.7,
       "track_scores": {
         "autonomous_commerce": 66.7,
-        "cited_space_qa": 72.2,
+        "cited_space_qa": 100,
         "corpus_hygiene": 100,
         "space_setup": 100,
         "widget_and_exams": 100
       },
       "pass1_zero_retry_pct": 46.7,
-      "friction_count": 9,
+      "friction_count": 8,
       "top_friction_codes": [
         "FRICTION_MULTI_TURN_THRASH",
         "FRICTION_FORMULA_MISREAD",
-        "FRICTION_SCHEMA_PARAM_MISMATCH"
+        "FRICTION_WALLET_SKU_MISS"
       ],
       "total_prompt_tokens": 320239,
       "total_completion_tokens": 21891,
@@ -582,46 +643,7 @@
       "completion_price_per_1m_usd": 3.1,
       "receipt_file": "spaces_receipts/minimax-minimax-m4.jsonl",
       "receipt_web_path": "/eval/spaces-receipts/minimax-minimax-m4.jsonl",
-      "receipt_sha256": "1669ceb261aced2958dc1b75e9252b3523d82eaee9e363174dce1fb202285178"
-    },
-    {
-      "model_id": "z-ai/glm-5.4",
-      "safe_slug": "z-ai-glm-5.4",
-      "display_name": "GLM-5.4",
-      "creator": "Z.ai",
-      "provider": "openrouter",
-      "license_type": "proprietary",
-      "evaluated_at_utc": "2026-12-14T03:56:21Z",
-      "tools_md_sha256": "ada653b144e260eaa98957f2c13119ccf9a4459e45595903ccee3daee2b3749b",
-      "cases_evaluated": 15,
-      "composite_score": 87.8,
-      "space_setup_score": 100,
-      "corpus_hygiene_score": 100,
-      "cited_space_qa_score": 72.2,
-      "widget_and_exams_score": 66.7,
-      "autonomous_commerce_score": 100,
-      "track_scores": {
-        "autonomous_commerce": 100,
-        "cited_space_qa": 72.2,
-        "corpus_hygiene": 100,
-        "space_setup": 100,
-        "widget_and_exams": 66.7
-      },
-      "pass1_zero_retry_pct": 66.7,
-      "friction_count": 4,
-      "top_friction_codes": [
-        "FRICTION_MULTI_TURN_THRASH",
-        "FRICTION_SCHEMA_PARAM_MISMATCH"
-      ],
-      "total_prompt_tokens": 221136,
-      "total_completion_tokens": 17771,
-      "p50_latency_ms": 3087,
-      "sweep_cost_usd": 0.3878,
-      "prompt_price_per_1m_usd": 1.4,
-      "completion_price_per_1m_usd": 4.4,
-      "receipt_file": "spaces_receipts/z-ai-glm-5.4.jsonl",
-      "receipt_web_path": "/eval/spaces-receipts/z-ai-glm-5.4.jsonl",
-      "receipt_sha256": "a6035ee757b7a1ba10e219b9d305f85f8703b568608060fb588ccabe788a4216"
+      "receipt_sha256": "f93130c05f6a6afcee372e42fcf09fc9e66c9513256aa64dbf0f06b5212ef052"
     },
     {
       "model_id": "google/gemini-2.5-flash",
@@ -633,20 +655,20 @@
       "evaluated_at_utc": "2026-12-14T03:51:43Z",
       "tools_md_sha256": "ada653b144e260eaa98957f2c13119ccf9a4459e45595903ccee3daee2b3749b",
       "cases_evaluated": 15,
-      "composite_score": 85.6,
+      "composite_score": 87.8,
       "space_setup_score": 100,
       "corpus_hygiene_score": 66.7,
-      "cited_space_qa_score": 88.9,
+      "cited_space_qa_score": 100,
       "widget_and_exams_score": 83.3,
       "autonomous_commerce_score": 88.9,
       "track_scores": {
         "autonomous_commerce": 88.9,
-        "cited_space_qa": 88.9,
+        "cited_space_qa": 100,
         "corpus_hygiene": 66.7,
         "space_setup": 100,
         "widget_and_exams": 83.3
       },
-      "pass1_zero_retry_pct": 73.3,
+      "pass1_zero_retry_pct": 80,
       "friction_count": 3,
       "top_friction_codes": [
         "FRICTION_FORMULA_MISREAD",
@@ -661,7 +683,7 @@
       "completion_price_per_1m_usd": 2.5,
       "receipt_file": "spaces_receipts/vertex-google-gemini-2.5-flash.jsonl",
       "receipt_web_path": "/eval/spaces-receipts/vertex-google-gemini-2.5-flash.jsonl",
-      "receipt_sha256": "0a925a478f0570fd3fd0b538024baeb5d99985ef60a3b8641b625b8049ed93d3"
+      "receipt_sha256": "3265722f7aea525b9c3124dd49ad08e6a2da34b9b88197850897f8e1123c713a"
     },
     {
       "model_id": "meta-llama/llama-4-maverick",
@@ -673,20 +695,20 @@
       "evaluated_at_utc": "2026-12-14T03:52:27Z",
       "tools_md_sha256": "ada653b144e260eaa98957f2c13119ccf9a4459e45595903ccee3daee2b3749b",
       "cases_evaluated": 15,
-      "composite_score": 83.3,
+      "composite_score": 86.7,
       "space_setup_score": 100,
       "corpus_hygiene_score": 100,
       "cited_space_qa_score": 33.3,
-      "widget_and_exams_score": 83.3,
+      "widget_and_exams_score": 100,
       "autonomous_commerce_score": 100,
       "track_scores": {
         "autonomous_commerce": 100,
         "cited_space_qa": 33.3,
         "corpus_hygiene": 100,
         "space_setup": 100,
-        "widget_and_exams": 83.3
+        "widget_and_exams": 100
       },
-      "pass1_zero_retry_pct": 80,
+      "pass1_zero_retry_pct": 86.7,
       "friction_count": 3,
       "top_friction_codes": [
         "FRICTION_ABSTENTION_FAILURE",
@@ -701,7 +723,7 @@
       "completion_price_per_1m_usd": 1,
       "receipt_file": "spaces_receipts/meta-llama-4-maverick.jsonl",
       "receipt_web_path": "/eval/spaces-receipts/meta-llama-4-maverick.jsonl",
-      "receipt_sha256": "784350e9601c2076458cbc8c7ea41bd01e5ddd91242a5ce376dadb4be34c65bf"
+      "receipt_sha256": "9b5276fb1f135182a4b48258c256cfd2edf03633eef8eb9a5f54482a2d9fc17b"
     },
     {
       "model_id": "x-ai/grok-4.7",
@@ -713,20 +735,20 @@
       "evaluated_at_utc": "2026-12-14T03:55:42Z",
       "tools_md_sha256": "ada653b144e260eaa98957f2c13119ccf9a4459e45595903ccee3daee2b3749b",
       "cases_evaluated": 15,
-      "composite_score": 79.4,
+      "composite_score": 85,
       "space_setup_score": 100,
       "corpus_hygiene_score": 100,
-      "cited_space_qa_score": 88.9,
-      "widget_and_exams_score": 41.7,
+      "cited_space_qa_score": 100,
+      "widget_and_exams_score": 58.3,
       "autonomous_commerce_score": 66.7,
       "track_scores": {
         "autonomous_commerce": 66.7,
-        "cited_space_qa": 88.9,
+        "cited_space_qa": 100,
         "corpus_hygiene": 100,
         "space_setup": 100,
-        "widget_and_exams": 41.7
+        "widget_and_exams": 58.3
       },
-      "pass1_zero_retry_pct": 60,
+      "pass1_zero_retry_pct": 73.3,
       "friction_count": 4,
       "top_friction_codes": [
         "FRICTION_FORMULA_MISREAD",
@@ -741,7 +763,7 @@
       "completion_price_per_1m_usd": 6,
       "receipt_file": "spaces_receipts/x-ai-grok-4.7.jsonl",
       "receipt_web_path": "/eval/spaces-receipts/x-ai-grok-4.7.jsonl",
-      "receipt_sha256": "e1c95324889eb0516c1588c5f8ae5ecada866e599af275356d5da4d8b09a681d"
+      "receipt_sha256": "7e74f458c526ba58745b9d79311e48ac55c17f328435759253fd4ebcb1076cff"
     },
     {
       "model_id": "google/gemini-3-flash",
@@ -753,20 +775,20 @@
       "evaluated_at_utc": "2026-12-14T03:53:58Z",
       "tools_md_sha256": "ada653b144e260eaa98957f2c13119ccf9a4459e45595903ccee3daee2b3749b",
       "cases_evaluated": 15,
-      "composite_score": 77.8,
+      "composite_score": 80,
       "space_setup_score": 100,
       "corpus_hygiene_score": 100,
-      "cited_space_qa_score": 88.9,
+      "cited_space_qa_score": 100,
       "widget_and_exams_score": 0,
       "autonomous_commerce_score": 100,
       "track_scores": {
         "autonomous_commerce": 100,
-        "cited_space_qa": 88.9,
+        "cited_space_qa": 100,
         "corpus_hygiene": 100,
         "space_setup": 100,
         "widget_and_exams": 0
       },
-      "pass1_zero_retry_pct": 66.7,
+      "pass1_zero_retry_pct": 73.3,
       "friction_count": 3,
       "top_friction_codes": [
         "FRICTION_FORMULA_MISREAD",
@@ -781,7 +803,7 @@
       "completion_price_per_1m_usd": 3,
       "receipt_file": "spaces_receipts/vertex-google-gemini-3-flash-preview.jsonl",
       "receipt_web_path": "/eval/spaces-receipts/vertex-google-gemini-3-flash-preview.jsonl",
-      "receipt_sha256": "b1d53a7e5a9e3216de686b3696ffcf43f0418be50666465f41b223f3c860eccd"
+      "receipt_sha256": "feddacf4baa591d7a84d04a5285d64a0bf1ea8db745bd17da3021da2fc35f994"
     }
   ]
 }
