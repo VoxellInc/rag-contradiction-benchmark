@@ -131,10 +131,13 @@ func RegradeExistingReceipts(ctx context.Context, casesPath, outDir, syncWebDir 
 
 	sort.Slice(entries, func(i, j int) bool {
 		if entries[i].CompositeScore == entries[j].CompositeScore {
-			if entries[i].Pass1ZeroRetryPct == entries[j].Pass1ZeroRetryPct {
-				return entries[i].P50LatencyMs < entries[j].P50LatencyMs
+			if entries[i].StressTier2Score == entries[j].StressTier2Score {
+				if entries[i].Pass1ZeroRetryPct == entries[j].Pass1ZeroRetryPct {
+					return entries[i].P50LatencyMs < entries[j].P50LatencyMs
+				}
+				return entries[i].Pass1ZeroRetryPct > entries[j].Pass1ZeroRetryPct
 			}
-			return entries[i].Pass1ZeroRetryPct > entries[j].Pass1ZeroRetryPct
+			return entries[i].StressTier2Score > entries[j].StressTier2Score
 		}
 		return entries[i].CompositeScore > entries[j].CompositeScore
 	})

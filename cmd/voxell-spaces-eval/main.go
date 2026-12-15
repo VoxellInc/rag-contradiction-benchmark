@@ -18,6 +18,7 @@ func main() {
 		verifyOnly      = flag.Bool("verify-cases", false, "Validate leaderboard/spaces_cases.jsonl offline")
 		regradeExisting = flag.Bool("regrade-existing", false, "Deterministically re-grade captured spaces_receipts/*.jsonl without new API calls")
 		roster        = flag.String("roster", "zero-cost", "Named roster ('zero-cost', 'openrouter-frontier', 'ollama-cloud')")
+		slugsCSV      = flag.String("slugs", "", "Optional comma-separated ExplicitSlug filter on named roster")
 		modelsCSV     = flag.String("models", "", "Optional comma-separated model specs (e.g. openrouter:anthropic/claude-sonnet-4,vertex:google/gemini-3-flash-preview)")
 		caseIDsCSV    = flag.String("case-ids", "", "Optional comma-separated case IDs")
 		casesPath     = flag.String("cases", "leaderboard/spaces_cases.jsonl", "Path to 15-case Spaces dataset")
@@ -52,10 +53,10 @@ func main() {
 		}
 		fmt.Println("\n=== VOXELL SPACES LLM LEADERBOARD (DE-BUGGED GRADER) ===")
 		tw := tabwriter.NewWriter(os.Stdout, 0, 2, 2, ' ', 0)
-		fmt.Fprintln(tw, "RANK\tMODEL\tLAB\tCOMPOSITE\tPASS-1\tSETUP\tHYGIENE\tCITED Q&A\tWIDGET/EXAM\tCOMMERCE\tFRICTIONS\tP50 MS\tSWEEP $")
+		fmt.Fprintln(tw, "RANK\tMODEL\tLAB\tCOMPOSITE\tTIER-2\tPASS-1\tSETUP\tHYGIENE\tCITED Q&A\tWIDGET/EXAM\tCOMMERCE\tFRICTIONS\tP50 MS\tSWEEP $")
 		for i, m := range out.Models {
-			fmt.Fprintf(tw, "#%d\t%s\t%s\t%.1f\t%.1f%%\t%.0f\t%.0f\t%.0f\t%.0f\t%.0f\t%d\t%d\t$%.4f\n",
-				i+1, m.DisplayName, m.Creator, m.CompositeScore, m.Pass1ZeroRetryPct,
+			fmt.Fprintf(tw, "#%d\t%s\t%s\t%.1f\t%.1f\t%.1f%%\t%.0f\t%.0f\t%.0f\t%.0f\t%.0f\t%d\t%d\t$%.4f\n",
+				i+1, m.DisplayName, m.Creator, m.CompositeScore, m.StressTier2Score, m.Pass1ZeroRetryPct,
 				m.SpaceSetupScore, m.CorpusHygieneScore, m.CitedSpaceQAScore, m.WidgetExamsScore, m.CommerceScore,
 				m.FrictionCount, m.P50LatencyMs, m.SweepCostUSD)
 		}
@@ -91,6 +92,20 @@ func main() {
 		os.Exit(1)
 	}
 
+	if strings.TrimSpace(*slugsCSV) != "" {
+		allow := make(map[string]bool)
+		for _, s := range strings.Split(*slugsCSV, ",") {
+			allow[strings.TrimSpace(s)] = true
+		}
+		var filtered []eval.ModelSpec
+		for _, sp := range specs {
+			if allow[sp.ExplicitSlug] {
+				filtered = append(filtered, sp)
+			}
+		}
+		specs = filtered
+	}
+
 	var filterIDs []string
 	if strings.TrimSpace(*caseIDsCSV) != "" {
 		filterIDs = strings.Split(*caseIDsCSV, ",")
@@ -118,10 +133,10 @@ func main() {
 
 	fmt.Println("\n=== VOXELL SPACES LLM LEADERBOARD ===")
 	tw := tabwriter.NewWriter(os.Stdout, 0, 2, 2, ' ', 0)
-	fmt.Fprintln(tw, "RANK\tMODEL\tCOMPOSITE\tPASS-1\tSETUP\tHYGIENE\tCITED Q&A\tWIDGET/EXAM\tCOMMERCE\tFRICTIONS\tP50 MS\tSWEEP $")
+	fmt.Fprintln(tw, "RANK\tMODEL\tLAB\tCOMPOSITE\tTIER-2\tPASS-1\tSETUP\tHYGIENE\tCITED Q&A\tWIDGET/EXAM\tCOMMERCE\tFRICTIONS\tP50 MS\tSWEEP $")
 	for i, m := range out.Models {
-		fmt.Fprintf(tw, "#%d\t%s\t%.1f\t%.1f%%\t%.0f\t%.0f\t%.0f\t%.0f\t%.0f\t%d\t%d\t$%.4f\n",
-			i+1, m.DisplayName, m.CompositeScore, m.Pass1ZeroRetryPct,
+		fmt.Fprintf(tw, "#%d\t%s\t%s\t%.1f\t%.1f\t%.1f%%\t%.0f\t%.0f\t%.0f\t%.0f\t%.0f\t%d\t%d\t$%.4f\n",
+			i+1, m.DisplayName, m.Creator, m.CompositeScore, m.StressTier2Score, m.Pass1ZeroRetryPct,
 			m.SpaceSetupScore, m.CorpusHygieneScore, m.CitedSpaceQAScore, m.WidgetExamsScore, m.CommerceScore,
 			m.FrictionCount, m.P50LatencyMs, m.SweepCostUSD)
 	}

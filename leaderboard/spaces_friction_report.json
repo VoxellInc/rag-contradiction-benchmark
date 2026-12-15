@@ -1,43 +1,84 @@
 [
   {
     "code": "FRICTION_MULTI_TURN_THRASH",
-    "occurrences": 20,
+    "occurrences": 34,
     "cases_affected": [
       "SP-04",
       "SP-05",
       "SP-06",
       "SP-07",
       "SP-08",
-      "SP-09"
+      "SP-09",
+      "SP-16",
+      "SP-17",
+      "SP-18"
     ],
     "models_affected": [
+      "Claude Sonnet 5.5",
       "DeepSeek V4 Pro",
       "DeepSeek V4.1 Flash",
       "GLM-5.4",
       "Gemini 2.5 Flash",
+      "Gemini 2.5 Pro",
       "Gemini 3 Flash",
+      "Gemini 3.1 Pro",
       "Grok 4.7",
       "Kimi K3.1 Pro",
       "MiniMax M4",
       "Mistral Large 4",
       "Nemotron 3 Ultra"
     ],
-    "remediation_hint": "Model required \u003e2 tool turns to complete a single-space lookup; simplify tool parameter surface."
+    "remediation_hint": "Model required excessive tool turns beyond case allowance; add explicit stop/exhausted signal to MCP response."
   },
   {
     "code": "FRICTION_FORMULA_MISREAD",
-    "occurrences": 5,
+    "occurrences": 8,
     "cases_affected": [
       "SP-11",
-      "SP-15"
+      "SP-15",
+      "SP-19",
+      "SP-20"
     ],
     "models_affected": [
+      "DeepSeek V4 Pro",
       "Gemini 2.5 Flash",
       "Gemini 3 Flash",
       "Grok 4.7",
+      "Llama 4 Maverick",
       "MiniMax M4"
     ],
     "remediation_hint": "Provide worked numeric examples alongside closed-form equations in tools.md Section 4."
+  },
+  {
+    "code": "FRICTION_JSON_CONTRACT_VIOLATION",
+    "occurrences": 6,
+    "cases_affected": [
+      "SP-16",
+      "SP-20"
+    ],
+    "models_affected": [
+      "DeepSeek V4 Pro",
+      "Gemini 2.5 Flash",
+      "Gemini 2.5 Pro",
+      "Grok 4.7",
+      "Llama 4 Maverick",
+      "Mistral Large 4"
+    ],
+    "remediation_hint": "Model failed to emit a valid JSON object matching the requested schema keys and types."
+  },
+  {
+    "code": "FRICTION_SCHEMA_PARAM_MISMATCH",
+    "occurrences": 3,
+    "cases_affected": [
+      "SP-05",
+      "SP-09",
+      "SP-17"
+    ],
+    "models_affected": [
+      "Gemini 2.5 Flash",
+      "Llama 4 Maverick"
+    ],
+    "remediation_hint": "Align tools.md parameter names with live /mcp inputSchema (e.g. library_id vs space_slug on query_verified_docs) or accept parameter aliases server-side."
   },
   {
     "code": "FRICTION_ABSTENTION_FAILURE",
@@ -49,20 +90,18 @@
       "Llama 4 Maverick",
       "Nemotron 3 Ultra"
     ],
-    "remediation_hint": "Model hallucinated absent compliance details instead of abstaining on unverified claims."
+    "remediation_hint": "Model hallucinated absent compliance or runtime parameters instead of abstaining."
   },
   {
-    "code": "FRICTION_SCHEMA_PARAM_MISMATCH",
-    "occurrences": 2,
+    "code": "FRICTION_BLIND_DISCOVERY_MISS",
+    "occurrences": 1,
     "cases_affected": [
-      "SP-05",
-      "SP-09"
+      "SP-16"
     ],
     "models_affected": [
-      "Gemini 2.5 Flash",
-      "Llama 4 Maverick"
+      "Claude Haiku 5.5"
     ],
-    "remediation_hint": "Align tools.md parameter names with live /mcp inputSchema (e.g. library_id vs space_slug on query_verified_docs) or accept parameter aliases server-side."
+    "remediation_hint": "Model guessed a non-existent Space slug instead of calling resolve_library_id first."
   },
   {
     "code": "FRICTION_MISSED_PASS1_TOOL",

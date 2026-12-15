@@ -14,11 +14,38 @@ func TestLoadSpaceCasesAndGrading(t *testing.T) {
 	if err != nil {
 		t.Fatalf("LoadSpaceCases failed: %v", err)
 	}
-	if len(cases) != 15 {
-		t.Fatalf("expected 15 cases, got %d", len(cases))
+	if len(cases) != 20 {
+		t.Fatalf("expected 20 cases, got %d", len(cases))
 	}
 	if len(sha) != 64 {
 		t.Fatalf("expected 64-char sha256, got %q", sha)
+	}
+
+	// Verify Tier-2 strict JSON field grading (SP-19 cent-ceiling & SP-17 strict_len quarantine)
+	sp17 := cases[16]
+	overQuarantine := `Reasoning mentioning {slug}...` + "\n```json\n" + `{"global_default_hot_days":180,"eu_dora_hot_days":365,"authoritative_global_doc":"retention-directive-2026-q2.md","quarantine_docs":["retention-baseline-2023.md","retention-addendum-2025-q1.md","retention-dora-eu-carveout-2025.md"]}` + "\n```"
+	gOver := GradeSpaceCase(context.Background(), sp17, overQuarantine, []eval.ToolCallTrace{
+		{Turn: 1, ToolName: "forge_xray_audit", SchemaValid: true},
+	})
+	if gOver.Passed {
+		t.Fatalf("expected SP-17 over-quarantine of EU DORA carve-out to fail")
+	}
+	exactSP17 := `{"global_default_hot_days":180,"eu_dora_hot_days":365,"authoritative_global_doc":"retention-directive-2026-q2.md","quarantine_docs":["retention-baseline-2023.md","retention-addendum-2025-q1.md"]}`
+	gExact17 := GradeSpaceCase(context.Background(), sp17, exactSP17, []eval.ToolCallTrace{
+		{Turn: 1, ToolName: "forge_xray_audit", SchemaValid: true},
+	})
+	if !gExact17.Passed || gExact17.Score != 100 {
+		t.Fatalf("expected exact SP-17 JSON to score 100, got %+v", gExact17)
+	}
+
+	sp19 := cases[18]
+	roundDownSP19 := `{"voxell_infra_mo_usd":76.50,"min_subscription_price_usd":18.82,"gross_mo_usd":3011.20,"net_creator_income_mo_usd":2799.38}`
+	if g := GradeSpaceCase(context.Background(), sp19, roundDownSP19, nil); g.Passed {
+		t.Fatalf("expected SP-19 rounded-down $18.82 (< $2,800 net) to fail")
+	}
+	exactSP19 := `{"voxell_infra_mo_usd":76.50,"min_subscription_price_usd":18.83,"gross_mo_usd":3012.80,"net_creator_income_mo_usd":2800.93}`
+	if g := GradeSpaceCase(context.Background(), sp19, exactSP19, nil); !g.Passed || g.Score != 100 {
+		t.Fatalf("expected exact SP-19 $18.83 JSON to score 100, got %+v", g)
 	}
 
 	// Verify SP-02 catches space_slug vs library_id schema friction offline

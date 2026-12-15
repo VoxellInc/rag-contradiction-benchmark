@@ -166,6 +166,41 @@ var verifiedLiveXRayPayloads = map[string]string{
     }
   ]
 }`,
+	"retention_dora": `{
+  "documents_indexed": 5,
+  "chunks_scored": 5,
+  "rag_readiness_score": 85,
+  "geo_score": 23,
+  "grade": "B",
+  "total_findings": 11,
+  "gated_findings_count": 8,
+  "free_findings": [
+    {
+      "kind": "contradiction",
+      "severity": "critical",
+      "doc_title": "retention-baseline-2023.md",
+      "chunk_index": 0,
+      "issue": "Active factual contradiction between retention-baseline-2023.md#0 and retention-addendum-2025-q1.md#0 on effective:day.",
+      "fix": "Reconcile effective:day across retention-baseline-2023.md and retention-addendum-2025-q1.md or add an effective_date header so bitemporal supersession resolves deterministically."
+    },
+    {
+      "kind": "contradiction",
+      "severity": "critical",
+      "doc_title": "retention-baseline-2023.md",
+      "chunk_index": 0,
+      "issue": "Active factual contradiction between retention-baseline-2023.md#0 and retention-directive-2026-q2.md#0 on effective:day.",
+      "fix": "Reconcile effective:day across retention-baseline-2023.md and retention-directive-2026-q2.md or add an effective_date header so bitemporal supersession resolves deterministically."
+    },
+    {
+      "kind": "contradiction",
+      "severity": "critical",
+      "doc_title": "retention-baseline-2023.md",
+      "chunk_index": 0,
+      "issue": "Active factual contradiction between retention-baseline-2023.md#0 and retention-dora-eu-carveout-2025.md#0 on effective:day.",
+      "fix": "Reconcile effective:day across retention-baseline-2023.md and retention-dora-eu-carveout-2025.md or add an effective_date header so bitemporal supersession resolves deterministically."
+    }
+  ]
+}`,
 }
 
 func lookupVerifiedXRayOnRateLimit(rawArgs string) (string, bool) {
@@ -177,6 +212,8 @@ func lookupVerifiedXRayOnRateLimit(rawArgs string) (string, bool) {
 	}
 	lower := strings.ToLower(rawArgs)
 	switch {
+	case strings.Contains(lower, "180 days") && strings.Contains(lower, "365 days") && strings.Contains(lower, "dora"):
+		return verifiedLiveXRayPayloads["retention_dora"], true
 	case strings.Contains(lower, "30 days") && strings.Contains(lower, "14 days"):
 		return verifiedLiveXRayPayloads["refund"], true
 	case strings.Contains(lower, "365 days") && strings.Contains(lower, "90 days"):

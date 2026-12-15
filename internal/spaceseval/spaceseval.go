@@ -15,6 +15,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -22,7 +23,7 @@ import (
 	"github.com/VoxellInc/rag-contradiction-benchmark/internal/eval"
 )
 
-const SpacesBenchmarkVersion = "1.0.0"
+const SpacesBenchmarkVersion = "1.1.0"
 
 const (
 	TrackSpaceSetup         = "space_setup"
@@ -40,17 +41,34 @@ var AllTracks = []string{
 	TrackAutonomousCommerce,
 }
 
+// JSONAssertion defines one strict typed field check against a parsed JSON response object (zero prose regexes).
+type JSONAssertion struct {
+	Key          string   `json:"key"`
+	ExpectType   string   `json:"expect_type"` // "string", "number", "bool", "null", "string_array"
+	StringOneOf  []string `json:"string_one_of,omitempty"`
+	NumberTarget float64  `json:"number_target,omitempty"`
+	NumberTol    float64  `json:"number_tol,omitempty"`
+	BoolTarget   bool     `json:"bool_target,omitempty"`
+	ArrayAllOf   []string `json:"array_all_of,omitempty"`
+	StrictLen    bool     `json:"strict_len,omitempty"`
+	FrictionCode string   `json:"friction_code,omitempty"`
+}
+
 // SpaceCase defines one deterministic Spaces Builder & Operator evaluation task.
 type SpaceCase struct {
 	CaseID              string                `json:"case_id"`
+	Tier                int                   `json:"tier,omitempty"` // 1 = core, 2 = JSON-graded stress track
 	Track               string                `json:"track"`
 	Title               string                `json:"title"`
 	Prompt              string                `json:"prompt"`
 	UseMCPTools         bool                  `json:"use_mcp_tools,omitempty"`
+	MaxTurns            int                   `json:"max_turns,omitempty"`
+	MaxAllowedToolTurns int                   `json:"max_allowed_tool_turns,omitempty"`
 	ExpectedToolsAny    []string              `json:"expected_tools_any,omitempty"`
 	InlineDocs          []eval.InlineAuditDoc `json:"inline_docs,omitempty"`
 	LiveRPCProbeURL     string                `json:"live_rpc_probe_url,omitempty"`
 	LiveRPCExpectedTool string                `json:"live_rpc_expected_tool,omitempty"`
+	JSONAssertions      []JSONAssertion       `json:"json_assertions,omitempty"`
 	RequiredAll         []string              `json:"required_all,omitempty"`
 	RequiredAltGroups   [][]string            `json:"required_alt_groups,omitempty"`
 	ForbiddenAny        []string              `json:"forbidden_any,omitempty"`
@@ -107,6 +125,7 @@ type SpaceModelEntry struct {
 	ToolsMDSHA256      string             `json:"tools_md_sha256"`
 	CasesEvaluated     int                `json:"cases_evaluated"`
 	CompositeScore     float64            `json:"composite_score"`
+	StressTier2Score   float64            `json:"stress_tier2_score"`
 	SpaceSetupScore    float64            `json:"space_setup_score"`
 	CorpusHygieneScore float64            `json:"corpus_hygiene_score"`
 	CitedSpaceQAScore  float64            `json:"cited_space_qa_score"`
@@ -179,8 +198,14 @@ var frictionRemediationHints = map[string]string{
 	"FRICTION_FORMULA_MISREAD":        "Provide worked numeric examples alongside closed-form equations in tools.md Section 4.",
 	"FRICTION_MISSED_CONFLICT_HOLD":   "Prompt / schema description on forge_xray_audit should emphasize pre-publish conflict hold behavior.",
 	"FRICTION_MISSED_PASS1_TOOL":      "Model answered without calling live MCP tool on Turn 1; tighten tool descriptions.",
-	"FRICTION_MULTI_TURN_THRASH":      "Model required >2 tool turns to complete a single-space lookup; simplify tool parameter surface.",
-	"FRICTION_ABSTENTION_FAILURE":     "Model hallucinated absent compliance details instead of abstaining on unverified claims.",
+	"FRICTION_MULTI_TURN_THRASH":         "Model required excessive tool turns beyond case allowance; add explicit stop/exhausted signal to MCP response.",
+	"FRICTION_ABSTENTION_FAILURE":        "Model hallucinated absent compliance or runtime parameters instead of abstaining.",
+	"FRICTION_BLIND_DISCOVERY_MISS":      "Model guessed a non-existent Space slug instead of calling resolve_library_id first.",
+	"FRICTION_TEMPORAL_PRECEDENCE_MISS":  "Model failed 3-way bitemporal supersession or fell for a late formatting/review distractor date.",
+	"FRICTION_SCOPED_CARVEOUT_DROP":      "Model overwrote an active jurisdiction-scoped statutory carve-out during global policy supersession.",
+	"FRICTION_OVER_QUARANTINE":           "Model quarantined active scoped or unrelated documents alongside genuinely superseded files.",
+	"FRICTION_SUBOPTIMAL_SKU_OVERPAY":    "Model over-provisioned Scale when Team + ESCAPE35 + 3-month storage waiver + metered overflow had lower Year-1 TCO.",
+	"FRICTION_JSON_CONTRACT_VIOLATION":   "Model failed to emit a valid JSON object matching the requested schema keys and types.",
 }
 
 // LoadSpaceCases loads and validates spaces_cases.jsonl (enforcing zero dashes).
@@ -258,11 +283,32 @@ func FetchToolsMD(ctx context.Context, toolsMDURL, localFile string) (string, st
 	return string(b), hex.EncodeToString(sum[:]), nil
 }
 
-var jsonFenceRe = regexp.MustCompile("(?s)```(?:json)?\\s*(\\{.*?\\})\\s*```")
+var jsonFenceRe = regexp.MustCompile("(?s)```(?:json)?\\s*(.*?)\\s*```")
 
 func extractJSONObject(text string) string {
-	if m := jsonFenceRe.FindStringSubmatch(text); len(m) >= 2 {
-		return strings.TrimSpace(m[1])
+	// 1. Check fenced ```json blocks from last to first for a valid JSON object.
+	matches := jsonFenceRe.FindAllStringSubmatch(text, -1)
+	for i := len(matches) - 1; i >= 0; i-- {
+		cand := strings.TrimSpace(matches[i][1])
+		if strings.HasPrefix(cand, "{") && strings.HasSuffix(cand, "}") {
+			var m map[string]any
+			if json.Unmarshal([]byte(cand), &m) == nil {
+				return cand
+			}
+		}
+	}
+	// 2. Scan '{' positions from last to first so prose tokens like {slug} never break extraction.
+	lastClose := strings.LastIndexByte(text, '}')
+	if lastClose > 0 {
+		for idx := lastClose - 1; idx >= 0; idx-- {
+			if text[idx] == '{' {
+				cand := strings.TrimSpace(text[idx : lastClose+1])
+				var m map[string]any
+				if json.Unmarshal([]byte(cand), &m) == nil {
+					return cand
+				}
+			}
+		}
 	}
 	start := strings.IndexByte(text, '{')
 	end := strings.LastIndexByte(text, '}')
@@ -270,6 +316,157 @@ func extractJSONObject(text string) string {
 		return strings.TrimSpace(text[start : end+1])
 	}
 	return ""
+}
+
+func parseFlexibleNumber(v any) (float64, bool) {
+	switch x := v.(type) {
+	case float64:
+		return x, true
+	case json.Number:
+		f, err := x.Float64()
+		return f, err == nil
+	case string:
+		clean := strings.TrimSpace(x)
+		clean = strings.TrimPrefix(clean, "$")
+		clean = strings.TrimSuffix(clean, "USD")
+		clean = strings.TrimSuffix(clean, "%")
+		clean = strings.ReplaceAll(clean, ",", "")
+		clean = strings.TrimSpace(clean)
+		f, err := strconv.ParseFloat(clean, 64)
+		return f, err == nil
+	default:
+		return 0, false
+	}
+}
+
+func evaluateJSONAssertions(responseText string, assertions []JSONAssertion) (passed int, total int, matched []string, reasons []string, frictions []string) {
+	total = len(assertions)
+	if total == 0 {
+		return 0, 0, nil, nil, nil
+	}
+	rawJSON := extractJSONObject(responseText)
+	if rawJSON == "" {
+		reasons = append(reasons, "missing JSON object in model response")
+		frictions = appendUnique(frictions, "FRICTION_JSON_CONTRACT_VIOLATION")
+		return 0, total, nil, reasons, frictions
+	}
+	dec := json.NewDecoder(strings.NewReader(rawJSON))
+	dec.UseNumber()
+	var obj map[string]any
+	if err := dec.Decode(&obj); err != nil {
+		reasons = append(reasons, "invalid JSON object: "+err.Error())
+		frictions = appendUnique(frictions, "FRICTION_JSON_CONTRACT_VIOLATION")
+		return 0, total, nil, reasons, frictions
+	}
+
+	for _, a := range assertions {
+		val, exists := obj[a.Key]
+		if !exists {
+			reasons = append(reasons, fmt.Sprintf("missing JSON key %q", a.Key))
+			frictions = appendUnique(frictions, "FRICTION_JSON_CONTRACT_VIOLATION")
+			if a.FrictionCode != "" {
+				frictions = appendUnique(frictions, a.FrictionCode)
+			}
+			continue
+		}
+
+		switch a.ExpectType {
+		case "null":
+			if val == nil {
+				passed++
+				matched = append(matched, fmt.Sprintf("json:%s=null", a.Key))
+			} else {
+				reasons = append(reasons, fmt.Sprintf("JSON key %q expected null, got %v", a.Key, val))
+				if a.FrictionCode != "" {
+					frictions = appendUnique(frictions, a.FrictionCode)
+				}
+			}
+		case "bool":
+			b, ok := val.(bool)
+			if ok && b == a.BoolTarget {
+				passed++
+				matched = append(matched, fmt.Sprintf("json:%s=%v", a.Key, b))
+			} else {
+				reasons = append(reasons, fmt.Sprintf("JSON key %q expected bool %v, got %v", a.Key, a.BoolTarget, val))
+				if a.FrictionCode != "" {
+					frictions = appendUnique(frictions, a.FrictionCode)
+				}
+			}
+		case "number":
+			num, ok := parseFlexibleNumber(val)
+			tol := a.NumberTol
+			if tol <= 0 {
+				tol = 0.01
+			}
+			if ok && math.Abs(num-a.NumberTarget) <= tol {
+				passed++
+				matched = append(matched, fmt.Sprintf("json:%s=%.2f", a.Key, num))
+			} else {
+				reasons = append(reasons, fmt.Sprintf("JSON key %q expected %.2f (+/-%.3f), got %v", a.Key, a.NumberTarget, tol, val))
+				if a.FrictionCode != "" {
+					frictions = appendUnique(frictions, a.FrictionCode)
+				}
+			}
+		case "string":
+			s, ok := val.(string)
+			sTrim := strings.TrimSpace(s)
+			if a.Key == "auth_header" && strings.Contains(sTrim, ":") {
+				sTrim = strings.TrimSpace(strings.SplitN(sTrim, ":", 2)[0])
+			}
+			hit := false
+			if ok {
+				for _, cand := range a.StringOneOf {
+					if strings.EqualFold(sTrim, strings.TrimSpace(cand)) {
+						hit = true
+						break
+					}
+				}
+			}
+			if hit {
+				passed++
+				matched = append(matched, fmt.Sprintf("json:%s=%s", a.Key, sTrim))
+			} else {
+				reasons = append(reasons, fmt.Sprintf("JSON key %q expected one of %v, got %v", a.Key, a.StringOneOf, val))
+				if a.FrictionCode != "" {
+					frictions = appendUnique(frictions, a.FrictionCode)
+				}
+			}
+		case "string_array":
+			arrRaw, ok := val.([]any)
+			if !ok {
+				reasons = append(reasons, fmt.Sprintf("JSON key %q expected array, got %T", a.Key, val))
+				frictions = appendUnique(frictions, "FRICTION_JSON_CONTRACT_VIOLATION")
+				if a.FrictionCode != "" {
+					frictions = appendUnique(frictions, a.FrictionCode)
+				}
+				continue
+			}
+			gotSet := make(map[string]bool, len(arrRaw))
+			for _, item := range arrRaw {
+				if s, sOK := item.(string); sOK {
+					gotSet[strings.ToLower(strings.TrimSpace(s))] = true
+				}
+			}
+			allPresent := true
+			for _, reqItem := range a.ArrayAllOf {
+				if !gotSet[strings.ToLower(strings.TrimSpace(reqItem))] {
+					allPresent = false
+					break
+				}
+			}
+			lenOK := !a.StrictLen || len(arrRaw) == len(a.ArrayAllOf)
+			if allPresent && lenOK {
+				passed++
+				matched = append(matched, fmt.Sprintf("json:%s=[%d]", a.Key, len(arrRaw)))
+			} else {
+				reasons = append(reasons, fmt.Sprintf("JSON key %q expected exact items %v (strict_len=%v), got %v", a.Key, a.ArrayAllOf, a.StrictLen, arrRaw))
+				if a.FrictionCode != "" {
+					frictions = appendUnique(frictions, a.FrictionCode)
+				}
+			}
+		}
+	}
+	return passed, total, matched, reasons, frictions
 }
 
 func probeLiveJSONRPC(ctx context.Context, probeURL, expectedTool, modelText string) (bool, string, []string) {
@@ -390,7 +587,11 @@ func GradeSpaceCase(ctx context.Context, c SpaceCase, responseText string, trace
 				g.FailureReasons = append(g.FailureReasons, fmt.Sprintf("pass1 tool %s error=%v", t0.ToolName, t0.MCPIsError))
 				g.FrictionCodes = appendUnique(g.FrictionCodes, "FRICTION_SCHEMA_PARAM_MISMATCH")
 			}
-			if len(traces) > 2 {
+			maxAllowed := c.MaxAllowedToolTurns
+			if maxAllowed <= 0 {
+				maxAllowed = 2
+			}
+			if len(traces) > maxAllowed {
 				g.FrictionCodes = appendUnique(g.FrictionCodes, "FRICTION_MULTI_TURN_THRASH")
 			}
 		}
@@ -410,6 +611,18 @@ func GradeSpaceCase(ctx context.Context, c SpaceCase, responseText string, trace
 			g.MatchedIndicators = append(g.MatchedIndicators, "live_rpc_ok")
 		} else {
 			g.FailureReasons = append(g.FailureReasons, "live JSON-RPC probe failed: "+excerpt)
+		}
+	}
+
+	// 2b. Strict typed JSON field assertions (Tier-2 zero-regex grading)
+	if len(c.JSONAssertions) > 0 {
+		jp, jt, jMatch, jFail, jFric := evaluateJSONAssertions(responseText, c.JSONAssertions)
+		checksTotal += jt
+		checksPassed += jp
+		g.MatchedIndicators = append(g.MatchedIndicators, jMatch...)
+		g.FailureReasons = append(g.FailureReasons, jFail...)
+		for _, fc := range jFric {
+			g.FrictionCodes = appendUnique(g.FrictionCodes, fc)
 		}
 	}
 
@@ -531,18 +744,18 @@ type SpacesRunConfig struct {
 func SpacesMultiLabFrontierRoster() []eval.ModelSpec {
 	return []eval.ModelSpec{
 		{Provider: "openrouter", UpstreamModelID: "anthropic/claude-opus-5.5", PublicModelID: "anthropic/claude-opus-5.5", ExplicitSlug: "claude-opus-5.5", DisplayName: "Claude Opus 5.5", Creator: "Anthropic", LicenseType: "proprietary", PromptPricePer1M: 4.00, CompletionPrice1M: 20.00, SupportsTemperature: true},
-		{Provider: "openrouter", UpstreamModelID: "anthropic/claude-sonnet-5.5", PublicModelID: "anthropic/claude-sonnet-5.5", ExplicitSlug: "claude-sonnet-5.5", DisplayName: "Claude Sonnet 5.5", Creator: "Anthropic", LicenseType: "proprietary", PromptPricePer1M: 2.00, CompletionPrice1M: 10.00, SupportsTemperature: true},
+		{Provider: "openrouter", UpstreamModelID: "anthropic/claude-sonnet-5.5", PublicModelID: "anthropic/claude-sonnet-5.5", ExplicitSlug: "anthropic-claude-sonnet-5.5", DisplayName: "Claude Sonnet 5.5", Creator: "Anthropic", LicenseType: "proprietary", PromptPricePer1M: 2.00, CompletionPrice1M: 10.00, SupportsTemperature: true},
 		{Provider: "openrouter", UpstreamModelID: "anthropic/claude-haiku-5.5", PublicModelID: "anthropic/claude-haiku-5.5", ExplicitSlug: "claude-haiku-5.5", DisplayName: "Claude Haiku 5.5", Creator: "Anthropic", LicenseType: "proprietary", PromptPricePer1M: 0.10, CompletionPrice1M: 0.50, SupportsTemperature: true},
 		{Provider: "openrouter", UpstreamModelID: "openai/gpt-6.2-sol", PublicModelID: "openai/gpt-6.2-sol", ExplicitSlug: "openai-gpt-6.2-sol", DisplayName: "GPT-6.2 Sol", Creator: "OpenAI", LicenseType: "proprietary", PromptPricePer1M: 2.00, CompletionPrice1M: 10.00, SupportsTemperature: true},
 		{Provider: "openrouter", UpstreamModelID: "openai/gpt-6-luna", PublicModelID: "openai/gpt-6-luna", ExplicitSlug: "openai-gpt-6-luna", DisplayName: "GPT-6 Luna", Creator: "OpenAI", LicenseType: "proprietary", PromptPricePer1M: 0.10, CompletionPrice1M: 0.50, SupportsTemperature: true},
-		{Provider: "openrouter", UpstreamModelID: "x-ai/grok-4.7", PublicModelID: "x-ai/grok-4.7", ExplicitSlug: "xai-grok-4.7", DisplayName: "Grok 4.7", Creator: "xAI", LicenseType: "proprietary", PromptPricePer1M: 2.00, CompletionPrice1M: 6.00, SupportsTemperature: true},
-		{Provider: "openrouter", UpstreamModelID: "deepseek/deepseek-v4-pro-0813", PublicModelID: "deepseek/deepseek-v4-pro", ExplicitSlug: "deepseek-v4-pro", DisplayName: "DeepSeek V4 Pro", Creator: "DeepSeek", LicenseType: "open-weight", PromptPricePer1M: 0.55, CompletionPrice1M: 2.00, SupportsTemperature: true},
+		{Provider: "openrouter", UpstreamModelID: "x-ai/grok-4.7", PublicModelID: "x-ai/grok-4.7", ExplicitSlug: "x-ai-grok-4.7", DisplayName: "Grok 4.7", Creator: "xAI", LicenseType: "proprietary", PromptPricePer1M: 2.00, CompletionPrice1M: 6.00, SupportsTemperature: true},
+		{Provider: "openrouter", UpstreamModelID: "deepseek/deepseek-v4-pro-0813", PublicModelID: "deepseek/deepseek-v4-pro-0813", ExplicitSlug: "deepseek-deepseek-v4-pro-0813", DisplayName: "DeepSeek V4 Pro", Creator: "DeepSeek", LicenseType: "open-weight", PromptPricePer1M: 0.55, CompletionPrice1M: 2.00, SupportsTemperature: true},
 		{Provider: "openrouter", UpstreamModelID: "deepseek/deepseek-v4.1-flash", PublicModelID: "deepseek/deepseek-v4.1-flash", ExplicitSlug: "deepseek-v4.1-flash", DisplayName: "DeepSeek V4.1 Flash", Creator: "DeepSeek", LicenseType: "open-weight", PromptPricePer1M: 0.05, CompletionPrice1M: 0.48, SupportsTemperature: true},
 		{Provider: "openrouter", UpstreamModelID: "meta-llama/llama-4-maverick", PublicModelID: "meta-llama/llama-4-maverick", ExplicitSlug: "meta-llama-4-maverick", DisplayName: "Llama 4 Maverick", Creator: "Meta", LicenseType: "open-weight", PromptPricePer1M: 0.35, CompletionPrice1M: 1.00, SupportsTemperature: true},
 		{Provider: "openrouter", UpstreamModelID: "mistralai/mistral-large-4-0", PublicModelID: "mistralai/mistral-large-4", ExplicitSlug: "mistral-large-4", DisplayName: "Mistral Large 4", Creator: "Mistral", LicenseType: "proprietary", PromptPricePer1M: 0.70, CompletionPrice1M: 2.10, SupportsTemperature: true},
-		{Provider: "openrouter", UpstreamModelID: "moonshotai/kimi-k3.1-pro", PublicModelID: "moonshotai/kimi-k3.1-pro", ExplicitSlug: "moonshot-kimi-k3.1-pro", DisplayName: "Kimi K3.1 Pro", Creator: "Moonshot AI", LicenseType: "open-weight", PromptPricePer1M: 0.23, CompletionPrice1M: 8.10, SupportsTemperature: true},
-		{Provider: "openrouter", UpstreamModelID: "minimax/minimax-m4", PublicModelID: "minimax/minimax-m4", ExplicitSlug: "minimax-m4", DisplayName: "MiniMax M4", Creator: "MiniMax", LicenseType: "open-weight", PromptPricePer1M: 0.80, CompletionPrice1M: 3.10, SupportsTemperature: true},
-		{Provider: "openrouter", UpstreamModelID: "z-ai/glm-5.4", PublicModelID: "z-ai/glm-5.4", ExplicitSlug: "zai-glm-5.4", DisplayName: "GLM-5.4", Creator: "Z.ai", LicenseType: "open-weight", PromptPricePer1M: 1.40, CompletionPrice1M: 4.40, SupportsTemperature: true},
+		{Provider: "openrouter", UpstreamModelID: "moonshotai/kimi-k3.1-pro", PublicModelID: "moonshotai/kimi-k3.1-pro", ExplicitSlug: "moonshotai-kimi-k3.1-pro", DisplayName: "Kimi K3.1 Pro", Creator: "Moonshot AI", LicenseType: "open-weight", PromptPricePer1M: 0.23, CompletionPrice1M: 8.10, SupportsTemperature: true},
+		{Provider: "openrouter", UpstreamModelID: "minimax/minimax-m4", PublicModelID: "minimax/minimax-m4", ExplicitSlug: "minimax-minimax-m4", DisplayName: "MiniMax M4", Creator: "MiniMax", LicenseType: "open-weight", PromptPricePer1M: 0.80, CompletionPrice1M: 3.10, SupportsTemperature: true},
+		{Provider: "openrouter", UpstreamModelID: "z-ai/glm-5.4", PublicModelID: "z-ai/glm-5.4", ExplicitSlug: "z-ai-glm-5.4", DisplayName: "GLM-5.4", Creator: "Z.ai", LicenseType: "open-weight", PromptPricePer1M: 1.40, CompletionPrice1M: 4.40, SupportsTemperature: true},
 		{Provider: "openrouter", UpstreamModelID: "nvidia/nemotron-3-ultra-550b-a55b", PublicModelID: "nvidia/nemotron-3-ultra", ExplicitSlug: "nvidia-nemotron-3-ultra", DisplayName: "Nemotron 3 Ultra", Creator: "NVIDIA", LicenseType: "open-weight", PromptPricePer1M: 0.30, CompletionPrice1M: 1.20, SupportsTemperature: true},
 		{Provider: "vertex", UpstreamModelID: "google/gemini-3.1-pro-preview", PublicModelID: "google/gemini-3.1-pro", ExplicitSlug: "vertex-google-gemini-3.1-pro-preview", DisplayName: "Gemini 3.1 Pro", Creator: "Google", LicenseType: "proprietary", PromptPricePer1M: 2.00, CompletionPrice1M: 12.00, SupportsTemperature: true},
 		{Provider: "vertex", UpstreamModelID: "google/gemini-3-flash-preview", PublicModelID: "google/gemini-3-flash", ExplicitSlug: "vertex-google-gemini-3-flash-preview", DisplayName: "Gemini 3 Flash", Creator: "Google", LicenseType: "proprietary", PromptPricePer1M: 0.50, CompletionPrice1M: 3.00, SupportsTemperature: true},
@@ -757,8 +970,35 @@ func ExecuteSpacesSweep(ctx context.Context, cfg SpacesRunConfig) (*SpacesLeader
 				return
 			}
 
+			relReceipt := filepath.Join("spaces_receipts", slug+".jsonl")
+			recFullPath := filepath.Join(cfg.OutDir, relReceipt)
+			mergedRows := rows
+			if cfg.MergeExisting && len(cfg.FilterCaseIDs) > 0 {
+				if prevBytes, rErr := os.ReadFile(recFullPath); rErr == nil {
+					rowByCase := make(map[string]SpaceReceiptRow, len(allCases))
+					for _, ln := range strings.Split(strings.TrimSpace(string(prevBytes)), "\n") {
+						if strings.TrimSpace(ln) == "" {
+							continue
+						}
+						var pr SpaceReceiptRow
+						if json.Unmarshal([]byte(ln), &pr) == nil && pr.CaseID != "" {
+							rowByCase[pr.CaseID] = pr
+						}
+					}
+					for _, nr := range rows {
+						rowByCase[nr.CaseID] = nr
+					}
+					mergedRows = make([]SpaceReceiptRow, 0, len(allCases))
+					for _, ac := range allCases {
+						if mr, ok := rowByCase[ac.CaseID]; ok {
+							mergedRows = append(mergedRows, mr)
+						}
+					}
+				}
+			}
+
 			var buf bytes.Buffer
-			for _, r := range rows {
+			for _, r := range mergedRows {
 				line, _ := json.Marshal(r)
 				buf.Write(line)
 				buf.WriteByte('\n')
@@ -766,18 +1006,17 @@ func ExecuteSpacesSweep(ctx context.Context, cfg SpacesRunConfig) (*SpacesLeader
 			receiptBytes := buf.Bytes()
 			rSum := sha256.Sum256(receiptBytes)
 			receiptSHA := hex.EncodeToString(rSum[:])
-			relReceipt := filepath.Join("spaces_receipts", slug+".jsonl")
-			if wErr := os.WriteFile(filepath.Join(cfg.OutDir, relReceipt), receiptBytes, 0o644); wErr != nil {
+			if wErr := os.WriteFile(recFullPath, receiptBytes, 0o644); wErr != nil {
 				cfg.Logf("[WARN] Failed writing receipt for %s: %v", specCopy.DisplayName, wErr)
 				return
 			}
 
-			entry := summarizeModel(specCopy, slug, toolsMDSHA, rows, relReceipt, receiptSHA)
+			entry := summarizeModel(specCopy, slug, toolsMDSHA, mergedRows, relReceipt, receiptSHA)
 			entriesMu.Lock()
 			entries = append(entries, entry)
 			entriesMu.Unlock()
-			cfg.Logf("[done] %s -> Composite %.1f/100 | Pass-1 %.1f%% | Frictions %d | P50 %d ms | $%.4f",
-				entry.DisplayName, entry.CompositeScore, entry.Pass1ZeroRetryPct, entry.FrictionCount, entry.P50LatencyMs, entry.SweepCostUSD)
+			cfg.Logf("[done] %s -> Composite %.1f/100 | Tier-2 %.1f/100 | Pass-1 %.1f%% | Frictions %d | P50 %d ms | $%.4f",
+				entry.DisplayName, entry.CompositeScore, entry.StressTier2Score, entry.Pass1ZeroRetryPct, entry.FrictionCount, entry.P50LatencyMs, entry.SweepCostUSD)
 		}()
 	}
 	modelWG.Wait()
@@ -809,10 +1048,47 @@ func ExecuteSpacesSweep(ctx context.Context, cfg SpacesRunConfig) (*SpacesLeader
 
 	sort.Slice(entries, func(i, j int) bool {
 		if entries[i].CompositeScore == entries[j].CompositeScore {
-			return entries[i].P50LatencyMs < entries[j].P50LatencyMs
+			if entries[i].StressTier2Score == entries[j].StressTier2Score {
+				if entries[i].Pass1ZeroRetryPct == entries[j].Pass1ZeroRetryPct {
+					return entries[i].P50LatencyMs < entries[j].P50LatencyMs
+				}
+				return entries[i].Pass1ZeroRetryPct > entries[j].Pass1ZeroRetryPct
+			}
+			return entries[i].StressTier2Score > entries[j].StressTier2Score
 		}
 		return entries[i].CompositeScore > entries[j].CompositeScore
 	})
+
+	// Rebuild friction aggregates across all merged model receipts so partial -case-ids sweeps never drop prior friction counts.
+	frictionCounts = make(map[string]int)
+	frictionCases = make(map[string]map[string]bool)
+	frictionModels = make(map[string]map[string]bool)
+	for _, e := range entries {
+		recBytes, rErr := os.ReadFile(filepath.Join(cfg.OutDir, e.ReceiptFile))
+		if rErr != nil {
+			continue
+		}
+		for _, ln := range strings.Split(strings.TrimSpace(string(recBytes)), "\n") {
+			if strings.TrimSpace(ln) == "" {
+				continue
+			}
+			var rr SpaceReceiptRow
+			if json.Unmarshal([]byte(ln), &rr) != nil {
+				continue
+			}
+			for _, fc := range rr.Grade.FrictionCodes {
+				frictionCounts[fc]++
+				if frictionCases[fc] == nil {
+					frictionCases[fc] = make(map[string]bool)
+				}
+				if frictionModels[fc] == nil {
+					frictionModels[fc] = make(map[string]bool)
+				}
+				frictionCases[fc][rr.CaseID] = true
+				frictionModels[fc][e.DisplayName] = true
+			}
+		}
+	}
 
 	var buckets []FrictionBucket
 	totalFrictions := 0
@@ -859,10 +1135,10 @@ func ExecuteSpacesSweep(ctx context.Context, cfg SpacesRunConfig) (*SpacesLeader
 		ToolsMDSHA256:    toolsMDSHA,
 		MCPServerURL:     cfg.Forge.MCPURL,
 		RepositoryURL:    "https://github.com/VoxellInc/rag-contradiction-benchmark",
-		Methodology:      "Deterministic 15-case end-to-end Spaces evaluation across 5 tracks (Zero-Shot Space & MCP Setup, Pre-Publish Corpus Contradiction Hygiene via live forge_xray_audit, Live Public Space Cited Q&A & Abstention, Inline Website Widget & Paid Space Creator Math, and HTTP 402 ZeroClick Autonomous Upgrade Selection). Models receive live https://voxell.ai/tools.md and live Streamable HTTP MCP tools with zero ground-truth hints.",
+		Methodology:      "Deterministic 20-case end-to-end Spaces evaluation across 5 tracks (15 core tasks + 5 Tier-2 JSON-schema-graded adversarial stress tasks covering blind Space slug discovery, 3-way bitemporal policy precedence with scoped statutory carve-outs, multi-Space answerable + unanswerable compound audits, inverse break-even creator pricing with cent ceiling, and multi-constraint HTTP 402 Year-1 TCO optimization). Models receive live https://voxell.ai/tools.md and live Streamable HTTP MCP tools with zero ground-truth hints.",
 		Summary: SpacesSummary{
 			ModelsEvaluated:      len(entries),
-			CasesPerModel:        len(cases),
+			CasesPerModel:        len(allCases),
 			MeanCompositeScore:   math.Round((sumComp/float64(len(entries)))*10) / 10,
 			MeanPass1ZeroRetry:   math.Round((sumPass1/float64(len(entries)))*10) / 10,
 			TopModel:             entries[0].DisplayName,
@@ -946,6 +1222,9 @@ func runSingleSpaceCase(
 	maxTurns := 1
 	if c.UseMCPTools {
 		maxTurns = 4
+		if c.MaxTurns > 0 {
+			maxTurns = c.MaxTurns
+		}
 	}
 
 	for turn := 1; turn <= maxTurns; turn++ {
@@ -1038,6 +1317,8 @@ func summarizeModel(spec eval.ModelSpec, slug, toolsMDSHA string, rows []SpaceRe
 	trackSums := make(map[string]float64)
 	trackCnts := make(map[string]int)
 	var totalScore float64
+	var tier2Sum float64
+	var tier2Cnt int
 	var pass1OKCount int
 	var totalPrompt, totalComp int
 	var totalCost float64
@@ -1047,6 +1328,10 @@ func summarizeModel(spec eval.ModelSpec, slug, toolsMDSHA string, rows []SpaceRe
 
 	for _, r := range rows {
 		totalScore += r.Grade.Score
+		if r.CaseID >= "SP-16" {
+			tier2Sum += r.Grade.Score
+			tier2Cnt++
+		}
 		trackSums[r.Track] += r.Grade.Score
 		trackCnts[r.Track]++
 		if r.Grade.Passed && len(r.Grade.FrictionCodes) == 0 {
@@ -1093,6 +1378,10 @@ func summarizeModel(spec eval.ModelSpec, slug, toolsMDSHA string, rows []SpaceRe
 		topCodes = append(topCodes, topF[i].k)
 	}
 
+	var tier2Score float64
+	if tier2Cnt > 0 {
+		tier2Score = math.Round((tier2Sum/float64(tier2Cnt))*10) / 10
+	}
 	n := float64(len(rows))
 	return SpaceModelEntry{
 		ModelID:            spec.EffectivePublicID(),
@@ -1105,6 +1394,7 @@ func summarizeModel(spec eval.ModelSpec, slug, toolsMDSHA string, rows []SpaceRe
 		ToolsMDSHA256:      toolsMDSHA,
 		CasesEvaluated:     len(rows),
 		CompositeScore:     math.Round((totalScore/n)*10) / 10,
+		StressTier2Score:   tier2Score,
 		SpaceSetupScore:    trackScores[TrackSpaceSetup],
 		CorpusHygieneScore: trackScores[TrackCorpusHygiene],
 		CitedSpaceQAScore:  trackScores[TrackCitedSpaceQA],
