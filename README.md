@@ -106,7 +106,7 @@ Dataset files under `data/` and `datasets/` and [`PAPER.md`](PAPER.md) are publi
 @misc{corners2026ragcontradiction,
   author       = {Corners, Jonathan and {Voxell, Inc.}},
   title        = {Corpus Subspace Conditioning (C\_corpus), Pre-Synthesis Contradiction Detection, and Voronoi Bridge Retrieval Across 108 Developer Documentation Corpora},
-  version      = {1.1.0},
+  version      = {1.2.0},
   year         = {2026},
   howpublished = {\url{https://github.com/VoxellInc/rag-contradiction-benchmark}},
   note         = {CC-BY-4.0 dataset, empirical telemetry, and zero-auth evaluator}
