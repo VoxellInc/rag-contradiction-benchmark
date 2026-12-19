@@ -13,6 +13,8 @@ Open `CC-BY-4.0` benchmark dataset, empirical research paper ([`PAPER.md`](PAPER
 - **Companion 13-Model CVE, CISA KEV & OpenVEX Safety Leaderboard (`0.0%` Catastrophic False-Clears with VCIY MCP, `+52.5` to `+95.0` pt Lift):** [https://vciy.com/leaderboard](https://vciy.com/leaderboard) ([`VoxellInc/cve-conflict-benchmark`](https://github.com/VoxellInc/cve-conflict-benchmark))
 - **Client-Side Receipt Verifier & Agent Readiness Tools:** [https://vciy.com/verify](https://vciy.com/verify) (WebCrypto OpenVEX, CycloneDX & SHA-256 Verifier) | [https://voxell.ai/tools/agent-readiness-checker/](https://voxell.ai/tools/agent-readiness-checker/) | [https://voxell.ai/trust/](https://voxell.ai/trust/)
 - **Interactive Benchmark Writeup:** [https://voxell.ai/compare/rag-contradiction-detection-benchmark/](https://voxell.ai/compare/rag-contradiction-detection-benchmark/)
+- **Zero-Install Browser MCP Inspector & Live Proofs:** [https://voxell.ai/mcp/#mcp-live-demo](https://voxell.ai/mcp/#mcp-live-demo) | [SEC 10-K Proof](https://voxell.ai/mcp/?space=sec_edgar_filings&q=NVIDIA+Level+3+equity+derivative+warrant+fair+value+gains#mcp-live-demo) | [USPTO Patents Proof](https://voxell.ai/mcp/?space=uspto_patents&q=Black%27s+equation+electromigration+mean+time+to+failure+current+density#mcp-live-demo)
+- **Published Primary-Source Retrieval Receipts (`87%` answer@1, `95%` answer@3, `98%` doc@10 across `980,885` passages):** [https://voxell.ai/retrieval/](https://voxell.ai/retrieval/)
 - **Live 108-Domain AI Documentation Truth Leaderboard:** [https://voxell.ai/audit/](https://voxell.ai/audit/)
 
 ## Why Standard Vector RAG Fails on Living Corpora
